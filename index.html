@@ -380,11 +380,12 @@ const PACKS={
   oceania:{name:'Oceania',tags:'o',scale:800,jitter:70,view:[[-28,150],3]},
   cities:{name:'Big Cities',big:true,scale:2000,jitter:7,view:[[25,10],1]},
   landmarks:{name:'Famous Places',landmarks:true,scale:2000,jitter:0,radius:1200,view:[[25,10],1]},
-  country:{name:'One country (pick below)',country:true,scale:500,view:[[25,10],1]}
+  country:{name:'One country (pick below)',country:true,scale:500,view:[[25,10],1]},
+  custom:{name:'Somewhere you know (type a town)',country:true,scale:5,view:[[25,10],1]}
 };
 const COUNTRIES=['United Kingdom','Ireland','France','Germany','Spain','Portugal','Italy','Netherlands','Belgium','Switzerland','Austria','Poland','Czechia','Denmark','Sweden','Norway','Finland','Iceland','Greece','Croatia','Hungary','Romania','Ukraine','Turkey','Russia','United States of America','Canada','Mexico','Brazil','Argentina','Chile','Colombia','Peru','Japan','South Korea','Taiwan','Thailand','Indonesia','Philippines','Malaysia','India','Israel','United Arab Emirates','Australia','New Zealand','South Africa','Kenya','Nigeria','Egypt'];
 const PACK_BB={world:[[-56,-168],[76,190]],europe:[[35,-11],[66,40]],usa:[[24.5,-125],[49.5,-66.5]],namerica:[[7,-128],[60,-55]],samerica:[[-55,-82],[12.5,-34]],asia:[[-10,26],[55,148]],africa:[[-35,-18],[37.5,52]],oceania:[[-47,112],[-8,180]]};
-const cName=n=>n==='United States of America'?'United States':n;
+const cName=n=>n.startsWith('area:')?n.split(',').slice(3).join(','):n==='United States of America'?'United States':n;
 const MODES={
   classic:{name:'Classic',desc:'Closest pin scores up to 5,000 points a round.',kind:'points'},
   blitz:{name:'Blitz',desc:'10 rounds, 15 seconds each. No time to think.',kind:'points',rounds:10,timer:15},
@@ -402,7 +403,7 @@ const MODES={
 };
 const CHAOS=[['blur','Blurry vision!'],['pixel','Pixel party!'],['zoom','Zoomed way in!'],['peek','Quick peek: 3 seconds!'],['spot','Lights out: torch only!'],['flip','Upside down!'],['mirror','Mirror world!'],['bw','Black and white!'],['nozoom','No zooming!']];
 const BOT_NAMES=['Compass Carl','Lost Larry','Map Gremlin','Pinpoint Pat','Globe Goblin','Atlas','Wandering Wendy','Captain Coords','Sir Lost-a-lot','Dora the Bot'];
-const DEFAULTS={mode:'classic',pack:'world',rounds:5,timer:0,bw:false,mirror:false,flip:false,nozoom:false,countdown:false,source:'street',pano:false,country:'United Kingdom'};
+const DEFAULTS={mode:'classic',pack:'world',rounds:5,timer:0,bw:false,mirror:false,flip:false,nozoom:false,countdown:false,source:'street',pano:false,country:'United Kingdom',place:'',radius:10};
 
 /* ---------- imagery ---------- */
 const BAD=/\b(maps?|plans?|logos?|coat of arms|flags?|diagrams?|charts?|interior|inside|museums?|exhibits?|exhibition|paintings?|portraits?|drawings?|engravings?|scans?|documents?|plaques?|inscriptions?|graves?|tombs?|gravestones?|details?|ceilings?|altars?|organs?|stained|icons?|mosaics?|frescos?|frescoes|specimens?|insects?|birds?|butterfl\w*|flowers?|macro|food|dishes|menus?|tickets?|stamps?|coins?|banknotes?|books?|manuscripts?|posters?|screenshots?|aerial|satellite|night|sculptures?|statues?|signs? of|text|letters?|newspapers?|cars? in|locomotives?|aircraft|airplanes?|selfie|people at|concert|festival|parade|protest|wedding|football|stadium interior|dog|cat|horse|ISS\d*|space station|astronauts?|NASA|space center|earth observatory|landsat|from space|orbit)\b/i;
@@ -433,6 +434,7 @@ function inRing(x,y,r){let ins=false;for(let i=0,j=r.length-1;i<r.length;j=i++){
 function inCountry(c,lat,lng){lng=wrapLng(lng);for(const q of c.parts){const b=q.bb;if(lng<b[0]||lng>b[2]||lat<b[1]||lat>b[3])continue;if(inRing(lng,lat,q.p[0])&&!q.p.slice(1).some(h=>inRing(lng,lat,h)))return true}return false}
 async function getCountry(name){
   if(cGeo.has(name))return cGeo.get(name);
+  if(name.startsWith('area:')){const[la,ln,rr]=name.slice(5).split(',').map(Number);const ring=[];for(let i=0;i<=64;i++){const o=offset(la,ln,rr,i/64*Math.PI*2);ring.push([o.lng,o.lat])}const a=[180,90,-180,-90];for(const[x,y]of ring){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}const c={name,parts:[{p:[ring],bb:a,area:1}],bb:a,scale:Math.max(1,+(rr*.35).toFixed(1)),seeds:[],area:true};cGeo.set(name,c);return c}
   if(!window.topojson)await loadScript('https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js');
   topoP=topoP||fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json').then(r=>r.json());
   const topo=await topoP;const g=topo.objects.countries.geometries.find(x=>x.properties.name===name);if(!g)throw new Error('Unknown country');
@@ -444,6 +446,10 @@ async function getCountry(name){
   const c={name,parts,bb,scale:Math.round(Math.max(40,Math.min(2000,diag/10)))};c.seeds=SEEDS.filter(x=>inCountry(c,x.lat,x.lng));cGeo.set(name,c);return c;
 }
 function randIn(c,rng){const tot=c.parts.reduce((s,q)=>s+q.area,0);for(let t=0;t<300;t++){let r=rng()*tot,q=c.parts[0];for(const x of c.parts){if((r-=x.area)<=0){q=x;break}}const b=q.bb;const lng=b[0]+rng()*(b[2]-b[0]),lat=b[1]+rng()*(b[3]-b[1]);if(inCountry(c,lat,lng))return{lat,lng}}return{lat:(c.bb[1]+c.bb[3])/2,lng:(c.bb[0]+c.bb[2])/2}}
+async function geocode(q){
+  try{const j=await(await fetch('https://photon.komoot.io/api/?limit=1&q='+encodeURIComponent(q))).json();const f=j.features?.[0];if(f){const p=f.properties||{};return{lat:f.geometry.coordinates[1],lng:f.geometry.coordinates[0],label:[p.name,p.country].filter(Boolean).join(', ').replace(/,/g,' ·')||q}}}catch{}
+  const j=await(await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q))).json();if(!j[0])throw new Error('not found');return{lat:+j[0].lat,lng:+j[0].lon,label:j[0].display_name.split(',').slice(0,2).join(' ·')}
+}
 const packScale=s=>s._scale||(PACKS[s.pack]||PACKS.world).scale;
 const PNX='https://api.panoramax.xyz/api';
 function pnxItem(f){
@@ -459,7 +465,7 @@ async function pnxNear(lat,lng,km,pano){
 }
 async function findLocation(s,rng,used){
   const pack=PACKS[s.pack]||PACKS.world;const mly=s.source==='mly'&&s.token;let lastErr=null;
-  const cg=pack.country?await getCountry(s.country):null;const inC=x=>!cg||inCountry(cg,x.lat,x.lng);
+  const cg=pack.country?await getCountry(s.pack==='custom'?s._area:s.country):null;const inC=x=>!cg||inCountry(cg,x.lat,x.lng);
   const pool=pack.landmarks||cg?null:SEEDS.filter(x=>pack.big?x.big:pack.tags.includes(x.tag));
   for(let i=0;i<16;i++){
     let base,name='';
@@ -469,7 +475,7 @@ async function findLocation(s,rng,used){
     try{
       if(s.source==='street'){
         const ok=x=>!used.has(x.id)&&!used.has('c'+x.coll)&&inC(x);
-        let list=(i<10||s.pano)?(await pnxNear(base.lat,base.lng,pack.landmarks?2:12,true)).filter(ok):[];
+        let list=(i<10||s.pano)?(await pnxNear(base.lat,base.lng,pack.landmarks?2:cg?.area?Math.min(12,s.radius*.6+1):12,true)).filter(ok):[];
         if(!list.length&&!s.pano)list=(await pnxNear(base.lat,base.lng,pack.landmarks?1.5:4,false)).filter(x=>ok(x)&&(x.pano||x.land));
         if(!list.length)continue;
         const walk=list.filter(x=>x.next||x.prev);const pano=walk.filter(x=>x.pano);
@@ -485,7 +491,7 @@ async function findLocation(s,rng,used){
   }
   throw lastErr||new Error('Could not find a place. Check your internet.');
 }
-function preload(loc){const u=loc.kind==='wiki'?loc.src:loc.kind==='pnx'&&!loc.pano?loc.sd:null;if(!u)return Promise.resolve(loc);return withTimeout(new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r(loc);i.src=u}),9000,loc)}
+function preload(loc){const u=loc.kind==='wiki'?loc.src:loc.kind==='pnx'?loc.sd:null;if(!u)return Promise.resolve(loc);return new Promise((res,rej)=>{const i=new Image();if(loc.pano)i.crossOrigin='anonymous';const t=setTimeout(()=>res(loc),9000);i.onload=()=>{clearTimeout(t);res(loc)};i.onerror=()=>{clearTimeout(t);rej(new Error('Image failed'))};i.src=u})}
 const geoCache=new Map();
 function revGeo(lat,lng){
   const k=lat.toFixed(2)+','+lng.toFixed(2);if(geoCache.has(k))return geoCache.get(k);
@@ -547,13 +553,14 @@ class Host{
     if(mode.kind==='duels'&&this.players.length<2)this.addBot('normal');
     for(const p of this.players)Object.assign(p,{score:0,hp:mode.hp||0,lives:mode.lives||0,streak:0,alive:true,elim:0,played:true});
     const seed=mode.daily?hashStr('pinfall-'+today()):(Math.random()*2**32)>>>0;
+    if(s.pack==='custom'&&!mode.daily){const q=String(s.place||'').trim();if(!q){this.all({t:'error',msg:'Type a town or city first'});return}this.phase='loading';this.all({t:'loading',msg:'Finding '+q+'…'});try{const a=await geocode(q);const r=Math.max(1,Math.min(100,+s.radius||10));s._area='area:'+a.lat.toFixed(5)+','+a.lng.toFixed(5)+','+r+','+a.label;s._scale=(await getCountry(s._area)).scale}catch(e){this.phase='lobby';this.all({t:'error',msg:'Could not find '+q});this.pushLobby();return}}
     if(s.pack==='country'&&!mode.daily){this.phase='loading';this.all({t:'loading',msg:'Loading '+cName(s.country)+'…'});try{s._scale=(await getCountry(s.country)).scale}catch(e){this.phase='lobby';this.all({t:'error',msg:'Could not load that country'});this.pushLobby();return}}
     const scale=packScale(s);
     this.g={s,mode,round:0,total:(mode.kind==='points'||mode.kind==='sniper')?(mode.rounds||+s.rounds||5):0,used:new Set(),rng:mulberry32(seed),zone:scale*1.5,multi:this.players.length>1,timers:[],humans:this.players.filter(p=>!p.bot).length};
     this.phase='loading';this.pushLobby();this.all({t:'loading',msg:'Finding somewhere to drop you…'});
     this.prefetch();this.nextRound();
   }
-  prefetch(){const g=this.g;g.nextP=findLocation(g.s,g.rng,g.used).then(preload);g.nextP.catch(()=>{})}
+  prefetch(){const g=this.g;g.nextP=(async()=>{let e;for(let k=0;k<5;k++){const loc=await findLocation(g.s,g.rng,g.used);try{return await preload(loc)}catch(x){e=x}}throw e})();g.nextP.catch(()=>{})}
   async nextRound(){
     const g=this.g;if(!g)return;this.phase='loading';
     if(g.round>0)this.all({t:'loading',msg:'Next place…'});
@@ -567,7 +574,7 @@ class Host{
     g.mult=g.mode.kind==='duels'?1+.5*Math.floor((g.round-1)/2):1;
     this.phase='round';
     const img=loc.kind==='wiki'?{src:loc.src}:loc.kind==='pnx'?{pnx:{id:loc.id,coll:loc.coll,lat:loc.lat,lng:loc.lng,sd:loc.sd,hd:loc.hd,pano:loc.pano,az:loc.az,next:loc.next,prev:loc.prev}}:{mly:loc.id,token:g.s.token};
-    this.roundMsg={t:'round',round:g.round,total:g.total,mode:g.s.mode,pack:g.s.pack,img,eff:e,dur,mult:g.mult,zone:g.mode.kind==='royale'?g.zone:0,ring:g.mode.kind==='sniper'?packScale(g.s)*.25:0,country:g.s.pack==='country'?g.s.country:'',players:this.players.map(p=>this.pub(p)),guessed:[]};
+    this.roundMsg={t:'round',round:g.round,total:g.total,mode:g.s.mode,pack:g.s.pack,img,eff:e,dur,mult:g.mult,zone:g.mode.kind==='royale'?g.zone:0,ring:g.mode.kind==='sniper'?packScale(g.s)*.25:0,country:g.s.pack==='country'?g.s.country:g.s._area||'',players:this.players.map(p=>this.pub(p)),guessed:[]};
     this.all(this.roundMsg);
     if(dur)this.arm(dur+800);
     for(const b of this.players)if(b.bot&&b.alive){const t=dur?Math.min(dur*.85,2500+Math.random()*12000):2500+Math.random()*14000;g.timers.push(setTimeout(()=>this.guess(b.id,botGuess(b,loc,g.s)),t))}
@@ -622,7 +629,7 @@ class Host{
     let over=g.total?g.round>=g.total:(g.multi?aliveN<=1:aliveN===0);if(g.round>=60)over=true;
     g.over=over;this.phase='reveal';
     const auto=g.humans>1?25000:0;
-    this.all({t:'reveal',country:g.s.pack==='country'?g.s.country:'',round:g.round,total:g.total,mode:g.s.mode,kind,over,auto,zone:g.mode.kind==='royale'?g.zone:0,ring:kind==='sniper'?scale*.25:0,mult:g.mult,
+    this.all({t:'reveal',country:g.s.pack==='country'?g.s.country:g.s._area||'',round:g.round,total:g.total,mode:g.s.mode,kind,over,auto,zone:g.mode.kind==='royale'?g.zone:0,ring:kind==='sniper'?scale*.25:0,mult:g.mult,
       ans:{lat:loc.lat,lng:loc.lng,kind:loc.kind,page:loc.page,artist:loc.artist||'',license:loc.license||'',landmark:loc.landmark||'',title:(loc.title||'').replace(/^File:|\.\w+$/g,''),place},
       rows:rows.map(r=>({id:r.p.id,name:r.p.name,color:r.p.color,lat:r.gu?.lat,lng:r.gu?.lng,d:r.d,pts:r.pts,dmg:r.dmg,lost:r.lost,ok:r.ok,country:r.country||'',hp:r.p.hp,lives:r.p.lives,streak:r.p.streak,score:r.p.score,alive:r.p.alive})),
       players:this.players.map(p=>this.pub(p))});
@@ -707,6 +714,7 @@ function renderLobby(){
   const sel=(key,label,opts,cur)=>`<label>${label}<select data-set="${key}" ${dis}>${opts.map(([v,t])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
   let h='<div class="opts">';
   if(!daily)h+=sel('pack','Map',Object.entries(PACKS).map(([k,p])=>[k,p.name]),s.pack);
+  if(!daily&&s.pack==='custom')h+=`<label>Town or city<input data-set="place" value="${esc(s.place||'')}" placeholder="e.g. Manchester, Leeds, your home town" maxlength="80" ${dis}></label>`+sel('radius','How far around it',[[2,'2 km'],[5,'5 km'],[10,'10 km'],[25,'25 km'],[50,'50 km'],[100,'100 km']],s.radius);
   if(!daily&&s.pack==='country')h+=sel('country','Country',COUNTRIES.map(n=>[n,cName(n)]).sort((a,b)=>a[1].localeCompare(b[1])),s.country);
   if((mode.kind==='points'||mode.kind==='sniper')&&!mode.rounds)h+=sel('rounds','Rounds',[[3,'3'],[5,'5'],[10,'10'],[15,'15'],[20,'20']],s.rounds);
   if(mode.timer==null&&!daily)h+=sel('timer','Time per round',[[0,mode.effect?'30 seconds':'No limit'],[10,'10 seconds'],[20,'20 seconds'],[30,'30 seconds'],[60,'1 minute'],[120,'2 minutes'],[300,'5 minutes']],s.timer);
@@ -731,7 +739,7 @@ $('#lobby').addEventListener('click',async e=>{
 });
 $('#lobby').addEventListener('change',e=>{
   const t=e.target;if(t.id==='botSkill'){C.botSkill=t.value;return}
-  if(t.dataset.set){const v=t.dataset.set==='rounds'||t.dataset.set==='timer'?+t.value:t.value;send({t:'settings',s:{[t.dataset.set]:v}})}
+  if(t.dataset.set){const v=['rounds','timer','radius'].includes(t.dataset.set)?+t.value:t.value;send({t:'settings',s:{[t.dataset.set]:v}})}
 });
 
 /* ---------- maps ---------- */
@@ -762,7 +770,7 @@ function addBase(map){
 function fixSize(map,pan){if(!map)return;map.invalidateSize({pan:!!pan});try{const g=map._gl?.getMaplibreMap?.();if(g){g.resize();map._gl._update?.()}}catch{}}
 function countryMask(c){
   const world=[[-89.9,-540],[-89.9,540],[89.9,540],[89.9,-540]];const holes=c.parts.map(q=>q.p[0].map(([x,y])=>[y,x]));
-  const g=L.layerGroup([L.polygon([world,...holes],{stroke:false,fillColor:'#1a2030',fillOpacity:.55,interactive:false}),L.polyline(holes,{color:'#ff4f45',weight:2,opacity:.85,interactive:false})]);g.fade=z=>{const[a,b]=g.getLayers();a.setStyle({fillOpacity:z>=8?.1:z>=6?.3:.55});b.setStyle({opacity:z>=8?.35:.85})};return g;
+  const g=L.layerGroup([L.polygon([world,...holes],{stroke:false,fillColor:'#1a2030',fillOpacity:.55,interactive:false}),L.polyline(holes,{color:'#ff4f45',weight:2,opacity:.85,interactive:false})]);g.fade=z=>{if(c.area)return;const[a,b]=g.getLayers();a.setStyle({fillOpacity:z>=8?.1:z>=6?.3:.55});b.setStyle({opacity:z>=8?.35:.85})};return g;
 }
 const bbLL=c=>L.latLngBounds([c.bb[1],c.bb[0]],[c.bb[3],c.bb[2]]);
 let gMask=null;
