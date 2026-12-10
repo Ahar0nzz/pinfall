@@ -193,6 +193,7 @@ h1,h2,.hero h1,.finwrap h1,.brand,.tile b,.playcard b,.ltabs button,.qrh h2,.car
 .flagfan img{position:absolute;left:50%;top:50%;width:62px;height:42px;object-fit:cover;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.35);border:2px solid #fff;transform:translate(-50%,-50%) translateX(calc((var(--i) - 1.5) * 20px)) rotate(calc((var(--i) - 1.5) * 9deg))}
 .pxart{width:66px;height:66px;object-fit:cover;image-rendering:pixelated;border-radius:12px;border:3px solid #fff;box-shadow:0 6px 12px rgba(0,0,0,.3);position:relative;background:#fff3}
 .pxlabel{position:absolute;right:calc(50% - 46px);top:12px;width:26px;height:26px;border-radius:50%;background:#fff;color:#222;font-family:'Lilita One',Rubik;display:grid;place-items:center;font-size:17px}
+.qcard.wideq{width:min(1000px,100%);margin:auto 0}.qimg.wide{height:auto!important;aspect-ratio:3.1/1;width:100%!important;max-height:none!important;min-height:0}.qimg.wide canvas{border-radius:14px}
 /* game */
 .sndfloat{position:fixed;right:14px;bottom:14px;z-index:60;display:none;gap:8px}body:has(#home.on) .sndfloat,body:has(#lobby.on) .sndfloat,body:has(#final.on) .sndfloat{display:flex}.musicBtn.off{opacity:.6}
 #stage{position:absolute;inset:0;overflow:hidden;background:#000;touch-action:none;cursor:grab}
@@ -568,7 +569,7 @@ const MODES={
   qpop:{name:'Higher or Lower',desc:'Two countries. Which one has more people?',kind:'quiz',quiz:true,qid:'qpop'},
   qland:{name:'Pixel Landmarks',desc:'A blocky photo that sharpens over time. Guess the landmark. Faster = more points.',kind:'quiz',quiz:true,qid:'qland'},
   qpeople:{name:'Pixel Famous People',desc:'A blocky picture that sharpens over time. Guess who it is. Faster = more points.',kind:'quiz',quiz:true,qid:'qpeople'},
-  qgames:{name:'Guess the Game',desc:'A video game cover starts as big blocks and sharpens. Guess the game before the title shows.',kind:'quiz',quiz:true,qid:'qgames'},
+  qgames:{name:'Guess the Game',desc:'See a game’s artwork with the title hidden. Name the game. Faster = more points.',kind:'quiz',quiz:true,qid:'qgames'},
   qalbums:{name:'Album Covers',desc:'A blocky album cover sharpens over time. Pick the song it belongs to.',kind:'quiz',quiz:true,qid:'qalbums'},
   qsongs:{name:'Name That Song',desc:'Hear a clip of a hit song. Pick the right one from 4. Choose a decade.',kind:'quiz',quiz:true,qid:'qsongs'},
   qspace:{name:'Space Quiz',desc:'Planets, stars, rockets and astronauts.',kind:'quiz',quiz:true,qid:'qspace'},
@@ -678,9 +679,9 @@ async function buildQuiz(s,mode,n,rng){
   if(id==='qpeople'&&pickMode){const pool=D.people;return pickN(pool,n).map(x=>choice('Who is this?',x[0],others(pool,x,3,y=>y[0]),{img:cmImg(x[1]),pixel:true,info:x[2]}))}
   if(id==='qland')return pickN(D.landmarks.slice(0,260),n).map(l=>({type:'type',prompt:'Name this landmark',img:cmImg(l[1]),pixel:true,ans:l[0],ansText:l[0],info:l[2],pool:'landmarks',alias:l[0]==='Sagrada Família'?['Sagrada Familia','Holy Family']:l[0].startsWith('Great Pyramid')?['Pyramids of Giza','Pyramids','Pyramid of Giza']:l[0].includes('Big Ben')?['Big Ben','Houses of Parliament']:[]}));
   if(id==='qpeople')return pickN(D.people,n).map(p=>({type:'type',prompt:'Who is this?',img:cmImg(p[1]),pixel:true,ans:p[0],ansText:p[0],info:p[2],pool:'people',person:true}));
-  const gArt=a=>`https://cdn.cloudflare.steamstatic.com/steam/apps/${a}/library_600x900.jpg`;
-  if(id==='qgames'&&pickMode){const pool=(D.games||[]).slice(0,170);return pickN(pool,n).map(g=>choice('Which game is this?',g[0],others(pool,g,3,x=>x[0]),{img:gArt(g[1]),pixel:true}))}
-  if(id==='qgames')return pickN((D.games||[]).slice(0,240),n).map(g=>({type:'type',prompt:'Which game is this?',img:gArt(g[1]),pixel:true,ans:g[0],ansText:g[0],pool:'games',alias:[g[0].replace(/^Tom Clancy's |^Sid Meier's |: .*$/g,''),g[0].replace(/[:\-].*$/,'').trim()]}));
+  const gArt=a=>`https://cdn.cloudflare.steamstatic.com/steam/apps/${a}/library_hero.jpg`,gCov=a=>`https://cdn.cloudflare.steamstatic.com/steam/apps/${a}/library_600x900.jpg`;
+  if(id==='qgames'&&pickMode){const pool=(D.games||[]).slice(0,170);return pickN(pool,n).map(g=>choice('Which game is this artwork from?',g[0],others(pool,g,3,x=>x[0]),{img:gArt(g[1]),pixel:true,clear:true,art:gCov(g[1])}))}
+  if(id==='qgames')return pickN((D.games||[]).slice(0,240),n).map(g=>({type:'type',prompt:'Which game is this artwork from?',img:gArt(g[1]),pixel:true,clear:true,art:gCov(g[1]),ans:g[0],ansText:g[0],pool:'games',alias:[g[0].replace(/^Tom Clancy's |^Sid Meier's |: .*$/g,''),g[0].replace(/[:\-].*$/,'').trim()]}));
   if(id==='qalbums'){const S=D.songs||{};const pool=Object.values(S).flat().filter(x=>x[3]);const seen=new Set();const uniq=pool.filter(x=>{const k=x[3];if(seen.has(k))return false;seen.add(k);return true});const lab=x=>`${x[0]} — ${x[1]}`;
     return pickN(uniq,Math.min(n,uniq.length)).map(x=>choice('Which song has this cover?',lab(x),others(uniq,x,3,lab),{img:x[3].replace(/\d+x\d+bb\.jpg$/,'600x600bb.jpg'),pixel:true,info:x[4]?'Released '+x[4]:''}))}
   if(id==='qsongs'){const S=D.songs||{};const era=s.qera||'mix';const pool=(era==='mix'?Object.values(S).flat():S[era]||[]).filter(x=>x[2]);if(pool.length<4)throw new Error('Songs could not load');const lab=x=>`${x[0]} — ${x[1]}`;return pickN(pool,Math.min(n,pool.length)).map(x=>choice('Which song is this?',lab(x),others(pool,x,3,lab),{audio:x[2],art:x[3],info:x[4]?'Released '+x[4]:''}))}
@@ -896,7 +897,7 @@ class Host{
   nextQ(){
     const g=this.g;if(!g)return;const q=g.qs[g.round];g.round++;g.q=q;g.ans=new Map();g.tries=new Map();g.start=Date.now();
     const T=(q.pixel?Math.max(25,+g.s.qtime||20):q.audio?Math.max(15,+g.s.qtime||20):(+g.s.qtime||20))*1000;g.T=T;g.over=g.round>=g.total;this.phase='round';
-    const pub={type:q.type,prompt:q.prompt,flag:q.flag,flags:q.flags,small:q.small,shape:q.shape,img:q.img,pixel:q.pixel,audio:q.audio,choices:q.choices,pool:q.pool,pair:q.pair};
+    const pub={type:q.type,prompt:q.prompt,flag:q.flag,flags:q.flags,small:q.small,shape:q.shape,img:q.img,pixel:q.pixel,clear:q.clear,audio:q.audio,choices:q.choices,pool:q.pool,pair:q.pair};
     const nx=g.qs[g.round];
     this.all({t:'qround',round:g.round,total:g.total,mode:g.s.mode,q:pub,T,pre:nx?(nx.img||(nx.flag?flagUrl(nx.flag):'')):'',preA:nx?.audio||'',players:this.players.map(p=>this.pub(p))});
     clearTimeout(g.tmr);g.tmr=setTimeout(()=>this.qEnd(),T+600);
@@ -1521,25 +1522,25 @@ function startQuiz(m){
   if(q.flag)card+=`<img class="qflag ${q.small?'sm':''}" src="${flagUrl(q.flag)}" alt="A flag">`;
   if(q.shape)card+=`<svg class="qshape" viewBox="0 0 320 240"><path id="qShapeP" d=""/></svg>`;
   if(q.audio)card+=`<div class="qsong"><div class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="btn alt" id="qPlay">Play from the start</button></div>`;
-  if(q.img)card+=`<div class="qimg"><canvas id="qCv"></canvas><div class="qload">Loading picture…</div></div>`;
-  $('#qCard').innerHTML=card;$('#qCard').className='qcard'+(q.img?' big':'')+(!q.img&&!q.flag&&!q.shape?' textonly':'');
+  if(q.img)card+=`<div class="qimg${q.clear?' wide':''}"><canvas id="qCv"></canvas><div class="qload">Loading picture…</div></div>`;
+  $('#qCard').innerHTML=card;$('#qCard').className='qcard'+(q.img?(q.clear?' wideq':' big'):'')+(!q.img&&!q.flag&&!q.shape?' textonly':'');
   if(q.type==='choice')$('#qAns').innerHTML=`<div class="qch ${q.pair?'pair':''}">${q.choices.map((c,i)=>`<button class="qbtn" data-i="${i}">${q.flags?`<img src="${flagUrl(q.flags[i])}" alt="">`:''}<span>${esc(c)}</span></button>`).join('')}</div>`;
   else{$('#qAns').innerHTML=`<div class="qtype"><div class="qinwrap"><input id="qIn" placeholder="Type your answer… (spelling doesn't need to be perfect)" autocomplete="off" autocorrect="on" spellcheck="false" maxlength="80"><div id="qSug" class="qsug"></div></div><button class="btn" id="qGo">Guess</button></div><div class="qmsg" id="qMsg"></div>`;setTimeout(()=>$('#qIn')?.focus(),60);C.qPoolName=q.pool;qData().then(D=>{C.qPool=(D[q.pool]||[]).map(x=>[x[0],norm(x[0])])}).catch(()=>{C.qPool=[]})}
   renderQSide([]);
   if(q.shape)shapePath(q.shape).then(d=>{const p=$('#qShapeP');if(p&&d)p.setAttribute('d',d)}).catch(()=>{});
-  if(q.img)qPixel(q.img,m.T);
+  if(q.img)qPixel(q.img,m.T,q.clear);
   if(m.pre){const i=new Image();i.src=m.pre}
   if(m.preA){const a=new Audio();a.preload='auto';a.src=m.preA}
   if(q.audio){qStop();MUSIC.pauseFor(32);const a=new Audio(q.audio);a.volume=.85;C.qAudio=a;a.play().catch(()=>{const b=$('#qPlay');if(b)b.textContent='Tap to play the song'});a.onplaying=()=>$('.eq')?.classList.add('on');a.onpause=()=>$('.eq')?.classList.remove('on')}
   const end=performance.now()+m.T;
   const tick=()=>{const r=Math.max(0,end-performance.now());$('#qBar').style.width=(r/m.T*100)+'%';$('#qBar').classList.toggle('low',r<5000);$('#qTime').textContent=Math.ceil(r/1000)};tick();qTick=setInterval(tick,100);
 }
-function qPixel(src,T){
+function qPixel(src,T,clear){
   const img=new Image();const t0=performance.now();let last=-1;
   img.onload=()=>{const cv=$('#qCv');if(!cv)return;document.querySelector('.qload')?.remove();const box=cv.parentElement.getBoundingClientRect();const sc=Math.min(box.width/img.width,box.height/img.height);cv.width=Math.max(1,Math.round(img.width*sc));cv.height=Math.max(1,Math.round(img.height*sc));
     const ctx=cv.getContext('2d');const tmp=document.createElement('canvas'),tc=tmp.getContext('2d');
     C.qFull=()=>{ctx.imageSmoothingEnabled=true;ctx.drawImage(img,0,0,cv.width,cv.height);cv.classList.add('full')};
-    const draw=()=>{if(!document.body.contains(cv))return;if(C.qDone){C.qFull();return}const f=Math.min(1,(performance.now()-t0)/(T*.92));const cols=Math.round(6+Math.pow(f,2.4)*(cv.width/2.5));
+    const draw=()=>{if(!document.body.contains(cv))return;if(C.qDone||clear){C.qFull();return}const f=Math.min(1,(performance.now()-t0)/(T*.92));const cols=Math.round(6+Math.pow(f,2.4)*(cv.width/2.5));
       if(cols!==last){last=cols;tmp.width=cols;tmp.height=Math.max(1,Math.round(cols*cv.height/cv.width));tc.drawImage(img,0,0,tmp.width,tmp.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(tmp,0,0,cv.width,cv.height)}
       requestAnimationFrame(draw)};draw()};
   img.onerror=()=>{const l=document.querySelector('.qload');if(l)l.textContent='Picture failed to load. Wait for the next one.'};img.src=src;
