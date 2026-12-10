@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pinfall</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pannellum/2.5.6/pannellum.css">
@@ -155,6 +155,44 @@ details p{margin:6px 0 10px}
 .startRow{display:flex;align-items:center;gap:14px;margin-top:20px;flex-wrap:wrap}
 .note{font-size:14px;color:var(--mute)}
 
+
+/* redesign: display font, play cards, mode tiles */
+h1,h2,.hero h1,.finwrap h1,.brand,.tile b,.playcard b,.ltabs button,.qrh h2,.card h2{font-family:'Lilita One',Rubik,system-ui,sans-serif;font-weight:400;letter-spacing:.01em}
+.hero h1{font-size:clamp(64px,10vw,124px);letter-spacing:0;background:linear-gradient(180deg,#fff 30%,#ffd6d2);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.play2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.playcard{position:relative;border-radius:20px;overflow:hidden;text-align:left;padding:0;display:grid;grid-template-rows:118px auto auto;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.35),0 14px 30px rgba(0,0,0,.3);transition:transform .15s,box-shadow .15s}
+.playcard:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 10px 0 rgba(0,0,0,.35),0 20px 40px rgba(0,0,0,.35)}
+.playcard:active{transform:translateY(2px)}
+.pc-map{background:linear-gradient(160deg,#ff7a59,#ff3d6e)}.pc-quiz{background:linear-gradient(160deg,#4facfe,#7c4dff)}
+.playcard .pcart{display:grid;place-items:center;position:relative;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.28),transparent 60%)}
+.playcard .pcart svg{width:86px;height:86px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25));transition:transform .3s}
+.playcard:hover .pcart svg{transform:scale(1.08) rotate(-4deg)}
+.playcard b{font-size:26px;padding:4px 16px 0;line-height:1.1}
+.playcard span{font-size:13.5px;padding:2px 16px 14px;opacity:.9}
+@media(max-width:420px){.play2{grid-template-columns:1fr}.playcard{grid-template-rows:90px auto auto}}
+.modes{display:block}
+.ltabs{display:flex;gap:6px;background:#0e1219;border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px;width:max-content;max-width:100%}
+.ltabs button{padding:9px 18px;border-radius:10px;font-size:18px;color:#aab4c4}
+.ltabs button.on{background:#fff;color:#141824;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.tile{background:#161b26;border:2px solid transparent;border-radius:18px;overflow:hidden;text-align:left;display:grid;grid-template-rows:96px 1fr;padding:0;transition:transform .15s,border-color .15s,box-shadow .15s;position:relative}
+.tile:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 12px 24px rgba(0,0,0,.4)}
+.tile.sel{border-color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--a) 55%,transparent),0 12px 24px rgba(0,0,0,.4)}
+.tile.sel::after{content:'✓';position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:#fff;color:#141824;display:grid;place-items:center;font-weight:800;font-size:15px}
+.tile:disabled{cursor:default}.tile:disabled:not(.sel){opacity:.55}
+.tile .art{position:relative;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--a),var(--b))}
+.tile .art::before{content:'';position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.6px);background-size:12px 12px}
+.tile .ic{width:54px;height:54px;position:relative;filter:drop-shadow(0 5px 6px rgba(0,0,0,.25));transition:transform .25s}
+.tile:not(:disabled):hover .ic{transform:scale(1.12) rotate(-6deg)}
+.tile .tt{padding:10px 12px 12px;display:grid;gap:3px;align-content:start}
+.tile .tt b{font-size:18px;line-height:1.1}
+.tile .tt span{font-size:12.5px;color:var(--mute);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tile .best{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:11px;font-weight:700;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:999px}
+@media(max-width:560px){.tiles{grid-template-columns:1fr 1fr;gap:9px}.tile{grid-template-rows:76px 1fr}.tile .ic{width:42px;height:42px}.tile .tt b{font-size:15.5px}.tile .tt span{font-size:11.5px}.ltabs button{font-size:15px;padding:8px 12px;white-space:nowrap}.flagfan{transform:scale(.75)}.pxart{width:50px;height:50px}}
+.flagfan{position:relative;width:120px;height:70px}
+.flagfan img{position:absolute;left:50%;top:50%;width:62px;height:42px;object-fit:cover;border-radius:6px;box-shadow:0 4px 10px rgba(0,0,0,.35);border:2px solid #fff;transform:translate(-50%,-50%) translateX(calc((var(--i) - 1.5) * 20px)) rotate(calc((var(--i) - 1.5) * 9deg))}
+.pxart{width:66px;height:66px;object-fit:cover;image-rendering:pixelated;border-radius:12px;border:3px solid #fff;box-shadow:0 6px 12px rgba(0,0,0,.3);position:relative;background:#fff3}
+.pxlabel{position:absolute;right:calc(50% - 46px);top:12px;width:26px;height:26px;border-radius:50%;background:#fff;color:#222;font-family:'Lilita One',Rubik;display:grid;place-items:center;font-size:17px}
 /* game */
 .sndfloat{position:fixed;right:14px;bottom:14px;z-index:60;display:none;gap:8px}body:has(#home.on) .sndfloat,body:has(#lobby.on) .sndfloat,body:has(#final.on) .sndfloat{display:flex}.musicBtn.off{opacity:.6}
 #stage{position:absolute;inset:0;overflow:hidden;background:#000;touch-action:none;cursor:grab}
@@ -328,8 +366,7 @@ details p{margin:6px 0 10px}
       <div class="prof"><button class="pfav" id="pfAv" aria-label="Customise your character"></button><div class="pfinfo"><div class="xprow"><span class="lvb big" id="pfLvl"></span><div class="xpbar"><i id="pfXp"></i></div></div><small class="mute" id="pfXpT"></small><button class="btn alt" id="lookBtn">Customise character</button></div></div>
       <label>Your name <input id="nameIn" maxlength="16" autocomplete="off"></label>
       <div><div class="note" style="margin-bottom:6px">Your colour</div><div class="colors" id="colors"></div></div>
-      <button class="btn big" id="startBtn">Start a game</button>
-      <button class="btn sky big" id="quizBtn">Play quizzes</button>
+      <div class="play2"><button class="playcard pc-map" id="startBtn"><div class="pcart"><svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="#2b8fd6"/><path d="M18 22c6-4 12-2 14 3s-3 8-7 8-5 5-9 5-6-4-4-9 2-5 6-7zM38 38c5-2 10 0 11 5s-3 9-6 10-7-2-7-6-1-8 2-9z" fill="#58d68d"/><circle cx="32" cy="34" r="24" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M44 4c-6 0-10 4-10 10 0 8 10 18 10 18s10-10 10-18c0-6-4-10-10-10z" fill="#fff"/><circle cx="44" cy="14" r="4" fill="#ff3d6e"/></svg></div><b>Map games</b><span>Real places. Pin where you are.</span></button><button class="playcard pc-quiz" id="quizBtn"><div class="pcart"><svg viewBox="0 0 64 64"><rect x="6" y="10" width="40" height="34" rx="10" fill="#fff"/><path d="M16 44l-4 12 14-12z" fill="#fff"/><text x="26" y="37" text-anchor="middle" font-size="28" font-family="Lilita One,Rubik" fill="#6a5bff">?</text><rect x="30" y="26" width="28" height="24" rx="8" fill="#ffd24a"/><text x="44" y="45" text-anchor="middle" font-size="20" font-family="Lilita One,Rubik" fill="#7a4b00">!</text></svg></div><b>Quizzes</b><span>Flags, songs, games, famous faces…</span></button></div>
       <div class="or">or join a friend's room</div>
       <div class="row"><input id="codeIn" placeholder="CODE" maxlength="5" autocomplete="off"><button class="btn sky" id="joinBtn">Join</button></div>
       <details>
@@ -353,7 +390,7 @@ details p{margin:6px 0 10px}
     </header>
     <div class="lobgrid">
       <section class="card"><h2>Players</h2><ul id="plist"></ul><div id="botRow"></div></section>
-      <section class="card"><h2>Game mode</h2><div id="modes" class="modes"></div><div id="opts"></div>
+      <section class="card"><h2>Pick a game</h2><div id="modes" class="modes"></div><div id="opts"></div>
         <div class="startRow"><button class="btn big" id="goBtn">Start game</button><span class="note" id="waitTxt"></span></div>
       </section>
     </div>
@@ -1043,13 +1080,52 @@ function onMsg(m){
 }
 
 /* ---------- lobby ---------- */
+/* ---------- mode art ---------- */
+const IC={
+  classic:'<path d="M32 6a17 17 0 0 0-17 17c0 13 17 35 17 35s17-22 17-35A17 17 0 0 0 32 6z" fill="#fff"/><circle cx="32" cy="23" r="7" fill="#0004"/>',
+  blitz:'<path d="M37 4L13 36h17l-5 24 26-34H33z" fill="#fff"/>',
+  duels:'<g stroke="#fff" stroke-width="6" stroke-linecap="round"><path d="M12 12l34 34M52 12L18 46"/></g><g stroke="#fff" stroke-width="5" stroke-linecap="round"><path d="M40 52l12-12M24 52L12 40"/></g>',
+  royale:'<circle cx="32" cy="32" r="25" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="7 6"/><circle cx="32" cy="32" r="14" fill="#fff3" stroke="#fff" stroke-width="4"/><path d="M24 36l3-11 5 6 5-6 3 11z" fill="#fff"/>',
+  streak:'<path d="M32 4c3 12 18 18 18 34a18 18 0 0 1-36 0c0-9 5-14 8-17 0 7 3 10 6 11-2-12 1-20 4-28z" fill="#fff"/><path d="M32 34c2 6 8 8 8 15a8 8 0 0 1-16 0c0-5 4-8 8-15z" fill="#0003"/>',
+  blur:'<circle cx="24" cy="30" r="14" fill="#fff" opacity=".45"/><circle cx="38" cy="34" r="16" fill="#fff" opacity=".6"/><circle cx="32" cy="28" r="9" fill="#fff"/>',
+  pixel:'<g fill="#fff"><rect x="8" y="8" width="14" height="14" opacity=".9"/><rect x="25" y="8" width="14" height="14" opacity=".5"/><rect x="42" y="8" width="14" height="14"/><rect x="8" y="25" width="14" height="14" opacity=".4"/><rect x="25" y="25" width="14" height="14"/><rect x="42" y="25" width="14" height="14" opacity=".6"/><rect x="8" y="42" width="14" height="14"/><rect x="25" y="42" width="14" height="14" opacity=".7"/><rect x="42" y="42" width="14" height="14" opacity=".35"/></g>',
+  zoom:'<circle cx="27" cy="27" r="17" fill="#fff3" stroke="#fff" stroke-width="6"/><path d="M40 40l16 16" stroke="#fff" stroke-width="8" stroke-linecap="round"/>',
+  peek:'<path d="M4 32s11-18 28-18 28 18 28 18-11 18-28 18S4 32 4 32z" fill="#fff"/><circle cx="32" cy="32" r="10" fill="#0005"/><circle cx="35" cy="29" r="3" fill="#fff"/>',
+  flash:'<path d="M8 26h16l30-14v40L24 38H8z" fill="#fff"/><path d="M24 26v12" stroke="#0003" stroke-width="3"/>',
+  sniper:'<circle cx="32" cy="32" r="22" fill="none" stroke="#fff" stroke-width="5"/><circle cx="32" cy="32" r="5" fill="#fff"/><path d="M32 2v14M32 48v14M2 32h14M48 32h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/>',
+  chaos:'<rect x="10" y="10" width="44" height="44" rx="10" fill="#fff" transform="rotate(-10 32 32)"/><g fill="#0005"><circle cx="22" cy="22" r="4"/><circle cx="32" cy="32" r="4"/><circle cx="42" cy="42" r="4"/><circle cx="42" cy="22" r="4"/><circle cx="22" cy="42" r="4"/></g>',
+  daily:'<rect x="8" y="12" width="48" height="44" rx="8" fill="#fff"/><rect x="8" y="12" width="48" height="13" rx="6" fill="#0003"/><path d="M20 6v12M44 6v12" stroke="#fff" stroke-width="5" stroke-linecap="round"/><text x="32" y="50" text-anchor="middle" font-size="22" font-family="Lilita One,Rubik" fill="#0007">${new Date().getDate()}</text>',
+  qcaps:'<g fill="#fff"><rect x="6" y="30" width="10" height="28"/><rect x="18" y="18" width="12" height="40"/><rect x="32" y="8" width="8" height="50"/><path d="M36 2l3 6h-6z"/><rect x="42" y="24" width="14" height="34"/></g><g fill="#0003"><rect x="21" y="24" width="3" height="3"/><rect x="25" y="24" width="3" height="3"/><rect x="21" y="31" width="3" height="3"/><rect x="45" y="30" width="3" height="3"/><rect x="50" y="30" width="3" height="3"/><rect x="45" y="37" width="3" height="3"/></g>',
+  qpop:'<path d="M18 8l14 18H22v14h-8V26H4z" fill="#fff"/><path d="M46 56L32 38h10V24h8v14h10z" fill="#fff" opacity=".75"/>',
+  qsongs:'<circle cx="32" cy="32" r="26" fill="#14121f"/><circle cx="32" cy="32" r="20" fill="none" stroke="#fff2" stroke-width="1.5"/><circle cx="32" cy="32" r="14" fill="none" stroke="#fff2" stroke-width="1.5"/><circle cx="32" cy="32" r="9" fill="#fff"/><circle cx="32" cy="32" r="2.5" fill="#14121f"/><path d="M50 6v22" stroke="#fff" stroke-width="4"/><path d="M50 6c4 2 8 4 8 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>',
+  qspace:'<circle cx="32" cy="32" r="16" fill="#fff"/><ellipse cx="32" cy="32" rx="29" ry="9" fill="none" stroke="#fff" stroke-width="4" transform="rotate(-20 32 32)"/><circle cx="27" cy="27" r="4" fill="#0002"/><circle cx="38" cy="36" r="3" fill="#0002"/><circle cx="8" cy="10" r="2" fill="#fff"/><circle cx="56" cy="54" r="2" fill="#fff"/>',
+  qgames:'<rect x="4" y="18" width="56" height="30" rx="15" fill="#fff"/><path d="M16 27v12M10 33h12" stroke="#0006" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="29" r="3.5" fill="#0006"/><circle cx="51" cy="36" r="3.5" fill="#0006"/>',
+  qalbums:'<rect x="4" y="10" width="40" height="40" rx="5" fill="#fff"/><circle cx="40" cy="34" r="20" fill="#14121f"/><circle cx="40" cy="34" r="7" fill="#ff5fa2"/><circle cx="40" cy="34" r="2" fill="#14121f"/><rect x="4" y="10" width="40" height="40" rx="5" fill="#fff" opacity=".0"/><path d="M10 18h18M10 24h12" stroke="#0004" stroke-width="3" stroke-linecap="round"/>',
+  qshapes:'<path d="M14 12l14 4 6-6 12 6 6 12-4 8 6 10-10 8-10-4-6 8-10-6 2-10-10-8 6-10z" fill="#fff"/>',
+  qtrivia:'<rect x="4" y="8" width="34" height="30" rx="9" fill="#fff"/><path d="M14 38l-4 10 12-10z" fill="#fff"/><text x="21" y="32" text-anchor="middle" font-size="24" font-family="Lilita One,Rubik" fill="#0007">?</text><rect x="28" y="24" width="32" height="28" rx="9" fill="#fff" opacity=".8"/><text x="44" y="46" text-anchor="middle" font-size="22" font-family="Lilita One,Rubik" fill="#0007">!</text>',
+};
+const ART={qgames:['#00c6ff','#0072ff'],qalbums:['#f093fb','#f5576c'],classic:['#ff6a4d','#ff3d7f'],blitz:['#ffcc33','#ff7a1a'],duels:['#ff4f6d','#9b2cff'],royale:['#7c4dff','#2a5bff'],streak:['#ff9a3c','#ff4f45'],blur:['#5ee7df','#3b8cff'],pixel:['#ff6fd8','#7c4dff'],zoom:['#36d1dc','#5b86e5'],peek:['#a18cd1','#5e60ce'],flash:['#3a3a5e','#141428'],sniper:['#2fd39a','#0e8f6c'],chaos:['#f857a6','#ff5858'],daily:['#4facfe','#00c6a7'],
+  qflags:['#ff5f6d','#ffc371'],qcaps:['#4facfe','#6a5bff'],qshapes:['#43e97b','#0fa3b1'],qpop:['#fa709a','#fee140'],qland:['#f6d365','#fda085'],qpeople:['#a18cd1','#fbc2eb'],qsongs:['#ff5fa2','#7c4dff'],qspace:['#30cfd0','#330867'],qtrivia:['#ffb347','#ff5e62']};
+const FLAGSET=['gb','br','jp','fr','ca','za','in','mx','kr','it','se','ng','ar','tr','au','de'];
+function modeArt(k){
+  if(k==='qflags'){const f=['jp','br','gb','za'];return`<div class="flagfan">${f.map((c,i)=>`<img src="https://flagcdn.com/w160/${c}.png" alt="" style="--i:${i}">`).join('')}</div>`}
+  if(k==='qland'||k==='qpeople')return`<img class="pxart" data-px="${k}" alt=""><span class="pxlabel">?</span>`;
+  return`<svg class="ic" viewBox="0 0 64 64">${(IC[k]||IC.classic).replace('${new Date().getDate()}',new Date().getDate())}</svg>`;
+}
+function fillArt(root=document){
+  root.querySelectorAll('img[data-px]').forEach(im=>{if(im.src)return;qData().then(D=>{const f=im.dataset.px==='qland'?D.landmarks.find(x=>x[0]==='Eiffel Tower')||D.landmarks[0]:D.people.find(x=>x[0]==='Albert Einstein')||D.people[0];im.src=cmImg(f[1],24)}).catch(()=>{})});
+}
+function modeTile(k,m,{sel=false,dis=false,best=null}={}){const[a,b]=ART[k]||ART.classic;
+  return`<button class="tile ${sel?'sel':''}" data-mode="${k}" ${dis?'disabled':''} style="--a:${a};--b:${b}"><div class="art">${modeArt(k)}${best?`<em class="best">Best ${fmtN(best)}</em>`:''}</div><div class="tt"><b>${esc(m.name)}</b><span>${esc(m.desc)}</span></div></button>`}
+
 function renderLobby(){
   const L=C.lobby;if(!L)return;const host=!!C.host;const s=L.s;const mode=MODES[s.mode]||MODES.classic;
   $('#roomBox').innerHTML=L.code?`<div class="code"><small>Room code</small><b>${esc(L.code)}</b></div><button class="btn alt" id="copyBtn">Copy invite</button>`:(host?`<button class="btn sky" id="openBtn">Invite friends</button>`:'');
   $('#plist').innerHTML=L.players.map(p=>`<li>${av(p)}<span>${esc(p.name)}</span>${lvB(p)}${p.id==='host'?'<em>Host</em>':''}${p.bot?`<em>${esc(p.bot)} bot</em>`:''}${p.id===C.me.id?'<em class="you">You</em>':''}${host&&p.id!=='host'?`<button class="x" data-kick="${esc(p.id)}" aria-label="Remove ${esc(p.name)}">×</button>`:''}</li>`).join('');
   $('#botRow').innerHTML=host?`<select id="botSkill" aria-label="Bot skill">${['easy','normal','pro'].map(k=>`<option value="${k}" ${C.botSkill===k?'selected':''}>${k[0].toUpperCase()+k.slice(1)} bot</option>`).join('')}</select><button class="btn alt" id="addBot">Add bot</button>`:'';
   const mb=([k,m])=>`<button class="mode ${m.quiz?'qz':''} ${s.mode===k?'sel':''}" data-mode="${k}" ${host?'':'disabled'}><b>${m.name}</b><span>${m.desc}</span></button>`;const ME=Object.entries(MODES);
-  $('#modes').innerHTML=`<div class="mgrp">Map games</div>`+ME.filter(x=>!x[1].quiz).map(mb).join('')+`<div class="mgrp">Quizzes</div>`+ME.filter(x=>x[1].quiz).map(mb).join('');
+  const grp=host&&C.ltab?C.ltab:(mode.quiz?'quiz':'map');const QB=store.get('qbest',{});
+  $('#modes').innerHTML=`<div class="ltabs" role="tablist"><button data-ltab="map" class="${grp==='map'?'on':''}">🌍 Map games</button><button data-ltab="quiz" class="${grp==='quiz'?'on':''}">🧠 Quizzes</button></div><div class="tiles">${ME.filter(x=>!!x[1].quiz===(grp==='quiz')).map(([k,m])=>modeTile(k,m,{sel:s.mode===k,dis:!host,best:m.quiz?QB[k]:null})).join('')}</div>`;fillArt($('#modes'));
   const dis=host?'':'disabled';const daily=mode.daily;
   const sel=(key,label,opts,cur)=>`<label>${label}<select data-set="${key}" ${dis}>${opts.map(([v,t])=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`).join('')}</select></label>`;
   let h='<div class="opts">';
@@ -1080,7 +1156,8 @@ $('#lobby').addEventListener('click',async e=>{
   if(t.id==='goBtn'){SFX.start();return send({t:'start'})}
   if(t.id==='addBot')return send({t:'addBot',skill:C.botSkill});
   if(t.dataset.kick)return send({t:'kick',id:t.dataset.kick});
-  if(t.dataset.mode)return send({t:'settings',s:{mode:t.dataset.mode}});
+  if(t.dataset.ltab){C.ltab=t.dataset.ltab;return renderLobby()}
+  if(t.dataset.mode){SFX.click();return send({t:'settings',s:{mode:t.dataset.mode}})}
   if(t.dataset.tog)return send({t:'settings',s:{[t.dataset.tog]:!C.lobby.s[t.dataset.tog]}});
   if(t.id==='openBtn'){if(!window.Peer)return toast('Multiplayer could not load. Check your internet.');t.disabled=true;t.textContent='Getting a code…';try{await C.host.openRoom()}catch(err){toast('Could not open a room ('+(err.type||err.message)+')');renderLobby()}return}
   if(t.id==='copyBtn'){const code=C.lobby.code;const url=location.protocol.startsWith('http')?location.href.split('#')[0]+'#'+code:'';const txt=url?`Join my Pinfall game: ${url}`:`Join my Pinfall game. Room code: ${code}`;try{await navigator.clipboard.writeText(txt);toast('Invite copied')}catch{toast('Room code: '+code)}}
@@ -1405,7 +1482,7 @@ function showFinal(m){
 
 /* ---------- home wiring ---------- */
 $('#colors').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;C.me.color=b.dataset.c;store.set('color',C.me.color);renderHome()});
-$('#startBtn').onclick=startHost;
+$('#startBtn').onclick=()=>{C.ltab='map';startHost();if(C.host&&MODES[C.host.s.mode]?.quiz)send({t:'settings',s:{mode:'classic'}})};
 const SAVE_KEYS=['name','color','look','xp','stats','daily','qbest','settings'];
 function saveCode(){const o={v:1};for(const k of SAVE_KEYS){const v=store.get(k,null);if(v!=null)o[k]=v}return'PINFALL-'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
 function loadSave(code){let o;try{o=JSON.parse(decodeURIComponent(escape(atob(String(code).trim().replace(/^PINFALL-/,'').replace(/\s+/g,'')))))}catch{return'That code is not valid. Copy the whole thing.'}
@@ -1424,7 +1501,7 @@ $('#nameIn').addEventListener('input',()=>{C.me.name=($('#nameIn').value.trim()|
 (async()=>{let ok=false;try{localStorage.setItem('pinfall.__t','1');ok=localStorage.getItem('pinfall.__t')==='1';localStorage.removeItem('pinfall.__t')}catch{}
   let persisted=false;try{persisted=await navigator.storage?.persist?.()||await navigator.storage?.persisted?.()}catch{}
   const n=$('#saveNote');if(!ok){n.textContent='This browser is not saving (private mode?). Your level will be lost when you close it.';n.classList.add('warn')}else n.textContent=persisted?'Your progress is saved on this device.':'Your progress saves on this device. Make a backup code to be safe.'})();
-$('#quizBtn').onclick=()=>{startHost();if(C.host&&!MODES[C.host.s.mode]?.quiz)send({t:'settings',s:{mode:'qflags'}})};
+$('#quizBtn').onclick=()=>{C.ltab='quiz';startHost();if(C.host&&!MODES[C.host.s.mode]?.quiz)send({t:'settings',s:{mode:'qflags'}})};
 $('#joinBtn').onclick=joinRoom;
 $('#codeIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinRoom()});
 function muteIcon(){const m=store.get('mute',false);if(SFXG&&AC)SFXG.gain.setTargetAtTime(m?0:1,AC.currentTime,.05);
