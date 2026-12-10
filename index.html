@@ -535,6 +535,7 @@ class Host{
       case'kick':if(isH){const t=this.players.find(x=>x.id===m.id);if(!t||t.id==='host')break;if(t.bot){this.players=this.players.filter(x=>x!==t);this.pushLobby()}else{this.send(t.id,{t:'kicked'});setTimeout(()=>this.conns.get(t.id)?.close(),300)}}break;
       case'start':if(isH&&this.phase==='lobby')this.start();break;
       case'guess':this.guess(id,m);break;
+      case'pin':if(this.phase==='round'&&this.g&&isFinite(m.lat)&&isFinite(m.lng))this.g.pins.set(id,{lat:Math.max(-90,Math.min(90,+m.lat)),lng:wrapLng(+m.lng),t:Date.now()-this.g.start});break;
       case'next':if(isH&&this.phase==='reveal')this.next();break;
       case'lobby':if(isH)this.endGame();break;
       case'emote':this.all({t:'emote',name:p.name,color:p.color,e:String(m.e||'').slice(0,14)});break;
@@ -558,7 +559,7 @@ class Host{
     if(g.round>0)this.all({t:'loading',msg:'Next place…'});
     let loc;try{loc=await g.nextP}catch(e){try{this.prefetch();loc=await g.nextP}catch(e2){this.all({t:'error',msg:e2.message||'Could not load a place'});this.endGame();return}}
     if(this.g!==g)return;
-    g.round++;g.loc=loc;g.guesses=new Map();g.start=Date.now();
+    g.round++;g.loc=loc;g.guesses=new Map();g.pins=new Map();g.start=Date.now();
     const e=this.effect(g);
     let dur=(g.mode.timer??+g.s.timer)*1000;if(e.reveal&&!dur)dur=30000;e.T=(dur||30000)/1000;
     g.eff=e;g.end=dur?Date.now()+dur:0;
@@ -591,6 +592,7 @@ class Host{
   checkDone(){const g=this.g;const alive=this.players.filter(x=>x.alive);if(this.phase==='round'&&alive.every(x=>g.guesses.has(x.id))){this.endRound();return true}return false}
   async endRound(){
     const g=this.g;if(this.phase!=='round'||!g)return;this.phase='scoring';clearTimeout(g.tmr);g.timers.forEach(clearTimeout);g.timers=[];
+    for(const p of this.players)if(p.alive&&!g.guesses.has(p.id)&&g.pins?.has(p.id))g.guesses.set(p.id,g.pins.get(p.id));
     const loc=g.loc,kind=g.mode.kind,scale=packScale(g.s);
     const place=await withTimeout(revGeo(loc.lat,loc.lng),4000,{});
     if(this.g!==g)return;
@@ -780,7 +782,7 @@ function ensureGmap(){
   addBase(gmap);
   gmap.on('zoomend',()=>gMask?.fade(gmap.getZoom()));
   L.control.zoom({position:'topright'}).addTo(gmap);
-  gmap.on('click',e=>{if(C.guessed||C.spect||!C.round)return;if(C.cgeo&&!inCountry(C.cgeo,e.latlng.lat,e.latlng.lng)){toast('Pick a spot inside '+cName(C.cgeo.name));return}const w=e.latlng.wrap();C.guess={lat:w.lat,lng:w.lng};if(!gmk)gmk=L.marker(e.latlng,{icon:pinIcon(C.me)}).addTo(gmap);else gmk.setLatLng(e.latlng);SFX.pin();updGuessBtn()});
+  gmap.on('click',e=>{if(C.guessed||C.spect||!C.round)return;if(C.cgeo&&!inCountry(C.cgeo,e.latlng.lat,e.latlng.lng)){toast('Pick a spot inside '+cName(C.cgeo.name));return}const w=e.latlng.wrap();C.guess={lat:w.lat,lng:w.lng};send({t:'pin',lat:w.lat,lng:w.lng});if(!gmk)gmk=L.marker(e.latlng,{icon:pinIcon(C.me)}).addTo(gmap);else gmk.setLatLng(e.latlng);SFX.pin();updGuessBtn()});
 }
 const pinIcon=p=>L.divIcon({className:'pin',html:`<svg width="30" height="40" viewBox="0 0 30 40" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));overflow:visible"><path d="M15 38.5C15 38.5 2.5 23 2.5 14a12.5 12.5 0 0 1 25 0c0 9-12.5 24.5-12.5 24.5z" fill="${esc(p.color)}" stroke="#fff" stroke-width="2.5"/><text x="15" y="18.6" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="12" fill="#10131a">${esc((p.name||'?')[0].toUpperCase())}</text></svg>`,iconSize:[30,40],iconAnchor:[15,39],tooltipAnchor:[0,-32]});
 const goalIcon=()=>L.divIcon({className:'pin',html:'<svg width="34" height="42" viewBox="0 0 34 42" style="filter:drop-shadow(0 2px 3px rgba(0,0,0,.5));overflow:visible"><path d="M6 40V3" stroke="#1d1d1f" stroke-width="3" stroke-linecap="round"/><path d="M7.5 4h22l-5.5 7.5 5.5 7.5h-22z" fill="#ff4f45" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>',iconSize:[34,42],iconAnchor:[6,40]});
