@@ -110,14 +110,22 @@ details p{margin:6px 0 10px}
 #mly,#pano{display:none}
 #pano .pnlm-load-box{background:rgba(17,20,27,.85);border-radius:12px}
 #pano .pnlm-about-msg{display:none!important}
-#walk{position:absolute;left:16px;bottom:16px;display:none;align-items:center;gap:8px;z-index:11;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px}
+#walk{position:absolute;left:16px;bottom:16px;border-radius:50%!important;padding:0!important;display:none;align-items:center;gap:8px;z-index:11;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:6px}
 #walk.on{display:flex}
+.farrow{position:absolute;left:50%;transform:translateX(-50%);bottom:24%;width:58px;height:58px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.45);display:none;place-items:center;z-index:6;transition:transform .12s,background .12s}
+.farrow.back{bottom:calc(24% - 70px);width:46px;height:46px;opacity:.85}
+.farrow.on{display:grid}
+.farrow:hover{background:#fff;transform:translateX(-50%) scale(1.08)}
+.farrow svg{width:28px;height:28px}
+#stage.peeked~.farrow,#stage.peeked~#walk{visibility:hidden}
+.pnlm-hotspot-base.warrow{width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:pointer;display:grid;place-items:center;visibility:visible}
+.pnlm-hotspot-base.warrow.back{width:46px;height:46px;margin:-23px 0 0 -23px;opacity:.85}
+.pnlm-hotspot-base.warrow:hover{background:#fff}
+.pnlm-hotspot-base.warrow svg{width:28px;height:28px;pointer-events:none}
 
-.wbtn{width:52px;height:48px;border-radius:12px;background:#262d3a;display:grid;place-items:center;font-weight:600}
-.wbtn.wide{width:auto;padding:0 14px}
+.wbtn{width:48px;height:48px;border-radius:50%;background:rgba(17,20,27,.88);display:grid;place-items:center;font-weight:600}
 .wbtn svg{width:24px;height:24px}
 .wbtn:disabled{opacity:.35;cursor:not-allowed}
-#wSteps{font-size:13px;color:var(--mute);padding:0 6px;min-width:60px}
 #pan{position:absolute;inset:0;transform-origin:0 0}
 #fx{position:absolute;inset:0}
 #photo{width:100%;height:100%;object-fit:contain;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
@@ -225,7 +233,6 @@ details p{margin:6px 0 10px}
   #mapClose{display:grid}
   #pinBig{display:none}
   .mapbar{top:78px;left:18px}
-  #walk{left:12px;transform:none;bottom:14px}
   #chips{top:auto;bottom:74px;flex-direction:row;flex-wrap:wrap;max-width:calc(100% - 24px)}
   .chip{width:auto;grid-template-columns:auto auto auto}
   .hint{display:none}
@@ -299,8 +306,9 @@ details p{margin:6px 0 10px}
     <div class="hr"><span class="pill" id="hMe"></span><button class="iconbtn muteBtn" title="Sound on/off"></button><button class="iconbtn" id="quitBtn" title="Leave game"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   </div>
   <div id="chips"></div>
-  <div class="hint" id="hint">Scroll to zoom · drag to look around</div>
-  <div id="walk"><button class="wbtn" id="wBack" title="Walk back (S)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button class="wbtn wide" id="wHome" title="Back to start (R)">Start</button><button class="wbtn" id="wFwd" title="Walk forward (W)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="wSteps"></span></div>
+    <div id="walk"><button class="wbtn" id="wHome" title="Back to start (R)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/></svg></button></div>
+  <button class="farrow" id="fFwd" title="Walk forward (W)"><svg viewBox="0 0 24 24"><path d="M5 15l7-7 7 7" fill="none" stroke="#1d1d1f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="farrow back" id="fBack" title="Walk back (S)"><svg viewBox="0 0 24 24"><path d="M5 9l7 7 7-7" fill="none" stroke="#1d1d1f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   <div id="mapbox">
     <div class="mapbar"><button class="iconbtn" id="pinBig" title="Keep the map big"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M4 9V4h5M20 15v5h-5M4 4l6 6M20 20l-6-6"/></svg></button><button class="iconbtn" id="mapClose" title="Close map"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="gmap"></div>
@@ -375,6 +383,7 @@ const PACKS={
   country:{name:'One country (pick below)',country:true,scale:500,view:[[25,10],1]}
 };
 const COUNTRIES=['United Kingdom','Ireland','France','Germany','Spain','Portugal','Italy','Netherlands','Belgium','Switzerland','Austria','Poland','Czechia','Denmark','Sweden','Norway','Finland','Iceland','Greece','Croatia','Hungary','Romania','Ukraine','Turkey','Russia','United States of America','Canada','Mexico','Brazil','Argentina','Chile','Colombia','Peru','Japan','South Korea','Taiwan','Thailand','Indonesia','Philippines','Malaysia','India','Israel','United Arab Emirates','Australia','New Zealand','South Africa','Kenya','Nigeria','Egypt'];
+const PACK_BB={world:[[-56,-168],[76,190]],europe:[[35,-11],[66,40]],usa:[[24.5,-125],[49.5,-66.5]],namerica:[[7,-128],[60,-55]],samerica:[[-55,-82],[12.5,-34]],asia:[[-10,26],[55,148]],africa:[[-35,-18],[37.5,52]],oceania:[[-47,112],[-8,180]]};
 const cName=n=>n==='United States of America'?'United States':n;
 const MODES={
   classic:{name:'Classic',desc:'Closest pin scores up to 5,000 points a round.',kind:'points'},
@@ -429,7 +438,7 @@ async function getCountry(name){
   const topo=await topoP;const g=topo.objects.countries.geometries.find(x=>x.properties.name===name);if(!g)throw new Error('Unknown country');
   const f=topojson.feature(topo,g);const polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
   const parts=polys.map(p=>{const a=[180,90,-180,-90];for(const[x,y]of p[0]){a[0]=Math.min(a[0],x);a[1]=Math.min(a[1],y);a[2]=Math.max(a[2],x);a[3]=Math.max(a[3],y)}const r=p[0];let ar=0;for(let i=0,j=r.length-1;i<r.length;j=i++)ar+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return{p,bb:a,area:Math.abs(ar/2)*Math.cos((a[1]+a[3])/2*RAD)}}).sort((a,b)=>b.area-a.area);
-  const big=parts.filter(x=>x.area>=parts[0].area*.1);let bb=[Math.min(...big.map(x=>x.bb[0])),Math.min(...big.map(x=>x.bb[1])),Math.max(...big.map(x=>x.bb[2])),Math.max(...big.map(x=>x.bb[3]))];
+  const ctr=q=>({lat:(q.bb[1]+q.bb[3])/2,lng:(q.bb[0]+q.bb[2])/2});const big=parts.filter(x=>x.area>=parts[0].area*.1&&dist(ctr(x),ctr(parts[0]))<1800);let bb=[Math.min(...big.map(x=>x.bb[0])),Math.min(...big.map(x=>x.bb[1])),Math.max(...big.map(x=>x.bb[2])),Math.max(...big.map(x=>x.bb[3]))];
   if(bb[2]-bb[0]>70)bb=parts[0].bb;
   const diag=dist({lat:bb[1],lng:bb[0]},{lat:bb[3],lng:bb[2]});
   const c={name,parts,bb,scale:Math.round(Math.max(40,Math.min(2000,diag/10)))};c.seeds=SEEDS.filter(x=>inCountry(c,x.lat,x.lng));cGeo.set(name,c);return c;
@@ -755,10 +764,13 @@ function countryMask(c){
 }
 const bbLL=c=>L.latLngBounds([c.bb[1],c.bb[0]],[c.bb[3],c.bb[2]]);
 let gMask=null;
+function refit(force){if(!gmap||!C.fitB||(C.mapTouched&&!force))return;gmap.setMinZoom(1);gmap.fitBounds(C.fitB,{padding:[6,6],animate:false});gmap.setMinZoom(Math.max(1,gmap.getZoom()-1.5))}
+function mapResized(){fixSize(gmap);refit()}
+function resizeSoon(){[40,230,480].forEach(t=>setTimeout(mapResized,t))}
 function viewFor(m){
-  if(gMask){gMask.remove();gMask=null}gmap.setMaxBounds(null);gmap.setMinZoom(1);C.cgeo=null;
-  if(m.country){getCountry(m.country).then(c=>{if(C.round!==m)return;C.cgeo=c;gMask=countryMask(c).addTo(gmap);fixSize(gmap);const B=bbLL(c);gmap.fitBounds(B,{padding:[8,8]});gmap.setMinZoom(Math.max(1,gmap.getBoundsZoom(B)-1));gmap.setMaxBounds(B.pad(.6))}).catch(()=>{})}
-  else{const v=(PACKS[m.pack]||PACKS.world).view;gmap.setView(v[0],v[1])}
+  C.mapTouched=false;if(gMask){gMask.remove();gMask=null}gmap.setMaxBounds(null);gmap.setMinZoom(1);C.cgeo=null;
+  if(m.country){getCountry(m.country).then(c=>{if(C.round!==m)return;C.cgeo=c;gMask=countryMask(c).addTo(gmap);fixSize(gmap);const B=bbLL(c);C.fitB=B;gmap.setMaxBounds(B.pad(.6));refit(true)}).catch(()=>{})}
+  else{C.fitB=L.latLngBounds(PACK_BB[m.pack]||PACK_BB.world);refit(true)}
 }
 /* ---------- round ---------- */
 let gmap=null,gmk=null;
@@ -807,11 +819,13 @@ function updGuessBtn(){
 }
 function submitGuess(){if(!C.guess||C.guessed||C.spect||!C.round)return;C.guessed=true;C.kFrozen=C.k||0;send({t:'guess',lat:C.guess.lat,lng:C.guess.lng});SFX.guess();updGuessBtn();$('#mapbox').classList.remove('open')}
 $('#guessBtn').onclick=submitGuess;
-$('#pinBig').onclick=()=>{$('#mapbox').classList.toggle('big');setTimeout(()=>fixSize(gmap),220)};
-$('#mapFab').onclick=()=>{$('#mapbox').classList.add('open');setTimeout(()=>fixSize(gmap),30)};
+$('#pinBig').onclick=()=>{$('#mapbox').classList.toggle('big');resizeSoon()};
+$('#mapFab').onclick=()=>{$('#mapbox').classList.add('open');resizeSoon()};
 $('#mapClose').onclick=()=>$('#mapbox').classList.remove('open');
-$('#mapbox').addEventListener('mouseenter',()=>setTimeout(()=>fixSize(gmap),200));
-$('#mapbox').addEventListener('mouseleave',()=>setTimeout(()=>fixSize(gmap),200));
+$('#mapbox').addEventListener('mouseenter',()=>resizeSoon());
+for(const ev of ['wheel','mousedown','touchstart','dblclick'])$('#gmap').addEventListener(ev,()=>{C.mapTouched=true},{passive:true});
+$('#mapbox').addEventListener('mouseleave',()=>resizeSoon());
+$('#mapbox').addEventListener('transitionend',e=>{if(e.target.id==='mapbox'&&e.propertyName==='width')mapResized()});
 $('#quitBtn').onclick=()=>{if(confirm(C.host?'End the game for everyone?':'Leave this game?'))goHome()};
 document.addEventListener('keydown',e=>{if($('#game').classList.contains('on')&&(e.code==='Space'||e.code==='Enter')&&!e.target.closest?.('input,select')){e.preventDefault();submitGuess()}});
 
@@ -838,22 +852,20 @@ function setupPhoto(m){
   stage.style.setProperty('--mx','50%');stage.style.setProperty('--my','50%');
   C.pix=null;C.pixI=-1;C.pnxStart=null;
   if(C.pv){try{C.pv.destroy()}catch{}C.pv=null}$('#pano').innerHTML='';$('#pano').style.display='none';
-  $('#walk').classList.remove('on');
+  $('#walk').classList.remove('on');C.arrowed=new Set();
   if(m.img.mly){C.fxKind='mly';$('#view').style.display='none';$('#bg').style.display='none';useMly(m)}
-  else if(m.img.pnx){$('#mly').style.display='none';C.pnxStart=m.img.pnx;C.steps=0;showPnx(m.img.pnx,false);if(!e.nozoom)$('#walk').classList.add('on')}
+  else if(m.img.pnx){$('#mly').style.display='none';C.pnxStart=m.img.pnx;C.steps=0;showPnx(m.img.pnx,false)}
   else{
     C.fxKind='wiki';$('#view').style.display='';$('#bg').style.display='';$('#mly').style.display='none';
     const src=m.img.src;
     if(e.reveal==='pixel'){C.pix=[20,40,60,120,250,500].map(w=>thumbAt(src,w)).concat([src]);C.pix.forEach(u=>{new Image().src=u})}
     $('#photo').src=C.pix?C.pix[0]:src;$('#bg').src=$('#photo').src;
   }
-  setHint();
   if(e.peek)C.peekT=setTimeout(()=>stage.classList.add('peeked'),e.peek*1000);
   C.t0=performance.now();C.k=0;C.fxOn=true;applyFx(0);
 }
-function setHint(){const e=C.round.eff;const h=$('#hint');h.style.display=e.nozoom||e.peek||C.fxKind==='mly'?'none':'';h.textContent=C.fxKind==='p360'?'Drag to look around · scroll to zoom · W / S to walk':C.fxKind==='flat'?'Scroll to zoom · W / S to walk along the street':'Scroll to zoom · drag to look around'}
 function showPnx(it,keep){
-  C.pcur=it;updNav();
+  C.pcur=it;
   if(it.pano&&window.pannellum){
     C.fxKind='p360';$('#view').style.display='none';$('#bg').style.display='none';const box=$('#pano');box.style.display='block';
     const still=!!C.round.eff.nozoom;
@@ -874,23 +886,40 @@ function showPnx(it,keep){
     if(it.hd!==it.sd){const hi=new Image();hi.onload=()=>{if(C.pcur===it){ph.src=it.hd}};hi.src=it.hd}
   }
   if(C.round)applyFx(C.k||0);
-  if(C.round)setHint();
+  updNav();
 }
 function pvLoaded(){
-  const sc=C.pv.getScene();const it=C.pvItem[sc];if(!it||sc.endsWith('h')||it!==C.pcur||it.hd===it.sd)return;
+  const sc=C.pv.getScene();const it=C.pvItem[sc];if(it&&!C.arrowed.has(sc)){C.arrowed.add(sc);addArrows(it,sc)}if(!it||sc.endsWith('h')||it!==C.pcur||it.hd===it.sd)return;
   const id=sc+'h';C.pv.addScene(id,{type:'equirectangular',panorama:it.hd,northOffset:it.az});C.pvItem[id]=it;
   const pre=new Image();pre.crossOrigin='anonymous';pre.onload=()=>{if(C.pcur===it&&C.pv&&C.pv.getScene()===sc)C.pv.loadScene(id,C.pv.getPitch(),C.pv.getYaw(),C.pv.getHfov())};pre.src=it.hd;
 }
-function updNav(){const it=C.pcur;if(!it)return;$('#wFwd').disabled=!it.next||C.walking;$('#wBack').disabled=!it.prev||C.walking;$('#wHome').disabled=!C.steps;$('#wSteps').textContent=C.steps?`${Math.abs(C.steps)} step${Math.abs(C.steps)>1?'s':''} ${C.steps>0?'ahead':'back'}`:''}
+const itemCache=new Map();
+function getItem(url){if(!itemCache.has(url))itemCache.set(url,fetch(url).then(r=>r.json()).then(pnxItem).catch(()=>{itemCache.delete(url);return null}));return itemCache.get(url)}
+function bearing(a,b){const y=Math.sin((b.lng-a.lng)*RAD)*Math.cos(b.lat*RAD),x=Math.cos(a.lat*RAD)*Math.sin(b.lat*RAD)-Math.sin(a.lat*RAD)*Math.cos(b.lat*RAD)*Math.cos((b.lng-a.lng)*RAD);return(Math.atan2(y,x)/RAD+360)%360}
+const ARW=d=>`<svg viewBox="0 0 24 24"><path d="${d>0?'M5 15l7-7 7 7':'M5 9l7 7 7-7'}" fill="none" stroke="#1d1d1f" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+async function addArrows(it,sc){
+  if(!C.round||C.round.eff.nozoom)return;
+  for(const[dir,url]of[[1,it.next],[-1,it.prev]]){
+    if(!url)continue;const nb=await getItem(url);if(!nb||C.pcur!==it||!C.pv)continue;
+    let yaw=dist(it,nb)>.002?bearing(it,nb)-it.az:(dir>0?0:180);yaw=((yaw+540)%360)-180;
+    try{C.pv.addHotSpot({id:'w'+dir,pitch:-24,yaw,cssClass:'warrow'+(dir<0?' back':''),createTooltipFunc:div=>{div.innerHTML=ARW(1)},clickHandlerFunc:()=>walk(dir)},sc)}catch{}
+  }
+}
+function updNav(){
+  const it=C.pcur;if(!it||!C.round)return;const still=C.round.eff.nozoom;const flat=C.fxKind==='flat'&&!still;
+  $('#walk').classList.toggle('on',!!C.steps&&!still);
+  $('#fFwd').classList.toggle('on',flat&&!!it.next);$('#fBack').classList.toggle('on',flat&&!!it.prev);
+  if(it.next)getItem(it.next);if(it.prev)getItem(it.prev);
+}
 async function walk(dir){
-  if(!C.round||!C.pcur||C.walking||C.round.eff.nozoom||!$('#walk').classList.contains('on'))return;
+  if(!C.round||!C.pcur||C.walking||C.round.eff.nozoom||!C.pnxStart)return;
   if(dir===0){if(!C.steps)return;C.steps=0;showPnx(C.pnxStart,true);return}
   const url=dir>0?C.pcur.next:C.pcur.prev;if(!url)return;
-  C.walking=true;updNav();const round=C.round;
-  try{const it=pnxItem(await(await fetch(url)).json());if(it&&C.round===round){C.steps+=dir;showPnx(it,true)}}catch{toast('Could not walk that way')}
+  C.walking=true;const round=C.round;
+  const it=await getItem(url);if(it&&C.round===round){C.steps+=dir;showPnx(it,true)}else if(!it)toast('Could not walk that way');
   C.walking=false;updNav();
 }
-$('#wFwd').onclick=()=>walk(1);$('#wBack').onclick=()=>walk(-1);$('#wHome').onclick=()=>walk(0);
+$('#fFwd').onclick=()=>walk(1);$('#fBack').onclick=()=>walk(-1);$('#wHome').onclick=()=>walk(0);
 document.addEventListener('keydown',e=>{if(!$('#game').classList.contains('on')||e.target.closest?.('input,select'))return;const k=e.key.toLowerCase();if(k==='w')walk(1);else if(k==='s')walk(-1);else if(k==='r')walk(0)});
 function applyFx(k){
   const m=C.round,e=m.eff,kind=C.fxKind;
