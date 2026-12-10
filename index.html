@@ -263,6 +263,14 @@ details p{margin:6px 0 10px}
 .pod .place{font-size:30px;font-weight:800}
 .pod.p1{min-height:190px;background:linear-gradient(#3a2f10,#1f1a0c);border:2px solid var(--gold)}
 .pod.p2{min-height:155px}.pod.p3{min-height:130px}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.aw{background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:14px 10px;display:grid;justify-items:center;gap:4px;text-align:center}
+.aw i{font-style:normal;font-size:26px}.aw small{color:var(--mute);font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}.aw b{font-size:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aw span{color:var(--gold);font-weight:700}.aw .av{width:40px;height:40px}
+.stand h3{font-size:16px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:6px 0 8px}
+.stand .rows li.me{outline:2px solid var(--sky);outline-offset:-2px}
+.stand .rk{font-size:18px}
+.rwin{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(255,210,74,.22),rgba(255,210,74,.05));border:1px solid rgba(255,210,74,.5);border-radius:14px;padding:10px 14px;margin:8px 0}
+.rwin span{flex:1;display:grid}.rwin small{color:#e7d9a8}.rwin i{font-style:normal;font-size:26px}.rwin .av{width:40px;height:40px}
 .finbtns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 
 #loading{position:fixed;inset:0;background:rgba(13,16,21,.82);display:none;place-items:center;z-index:3000;text-align:center}
@@ -608,9 +616,13 @@ async function shapePath(num){
   const topo=await topoP;const g=topo.objects.countries.geometries.find(x=>String(x.id)===String(num).padStart(3,'0')||+x.id===+num);if(!g)return null;
   const f=topojson.feature(topo,g);let polys=f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates;
   const area=r=>{let a=0;for(let i=0,j=r.length-1;i<r.length;j=i++)a+=(r[j][0]+r[i][0])*(r[j][1]-r[i][1]);return Math.abs(a/2)};
-  polys=polys.map(p=>[p,area(p[0])]).sort((a,b)=>b[1]-a[1]);const big=polys[0][1];polys=polys.filter(x=>x[1]>=big*.04).map(x=>x[0]);
+  polys=polys.map(p=>p.map(r=>{let mn=1e9,mx=-1e9;for(const q of r){mn=Math.min(mn,q[0]);mx=Math.max(mx,q[0])}return mx-mn>180?r.map(([x,y])=>[x<0?x+360:x,y]):r}));
+  if(+num===578)polys=polys.filter(p=>p[0].every(q=>q[1]<73));
+  polys=polys.map(p=>[p,area(p[0])]).sort((a,b)=>b[1]-a[1]);const big=polys[0][1];
+  const cen=r=>{let x=0,y=0;for(const p of r){x+=p[0];y+=p[1]}return{lng:x/r.length,lat:y/r.length}};const c0=cen(polys[0][0][0]);
+  let rad=0;for(const p of polys[0][0][0])rad=Math.max(rad,dist(c0,{lng:p[0],lat:p[1]}));polys=polys.filter((x,i)=>{if(i===0)return true;if(x[1]<big*.004)return false;const d=dist(c0,cen(x[0][0]));return x[1]>=big*.15?d<=Math.max(1500,rad*1.3):d<=Math.max(700,rad)}).map(x=>x[0]);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const lat0=polys[0][0].reduce((s,p)=>s+p[1],0)/polys[0][0].length;const k=Math.cos(lat0*RAD);
-  const P=polys.map(p=>p.map(r=>r.map(([x,y])=>{if(polys[0][0][0][0]>90&&x<-90)x+=360;const X=x*k,Y=-y;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);return[X,Y]})));
+  const P=polys.map(p=>p.map(r=>r.map(([x,y])=>{if(c0.lng>20&&x<-90)x+=360;const X=x*k,Y=-y;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,Y);y1=Math.max(y1,Y);return[X,Y]})));
   const W=x1-x0,H=y1-y0,sc=Math.min(300/W,220/H);
   return P.map(p=>p.map(r=>'M'+r.map(([x,y])=>((x-x0)*sc+(320-W*sc)/2).toFixed(1)+' '+((y-y0)*sc+(240-H*sc)/2).toFixed(1)).join('L')+'Z').join('')).join('');
 }
@@ -637,8 +649,9 @@ async function buildQuiz(s,mode,n,rng){
   if(id==='qsongs'){const S=D.songs||{};const era=s.qera||'mix';const pool=(era==='mix'?Object.values(S).flat():S[era]||[]).filter(x=>x[2]);if(pool.length<4)throw new Error('Songs could not load');const lab=x=>`${x[0]} — ${x[1]}`;return pickN(pool,Math.min(n,pool.length)).map(x=>choice('Which song is this?',lab(x),others(pool,x,3,lab),{audio:x[2],art:x[3],info:x[4]?'Released '+x[4]:''}))}
   if(id==='qspace')return pickN(D.space,n).map(q=>choice(q[0],q[1],q.slice(2)));
   if(id==='qtrivia'){
-    const url=`https://opentdb.com/api.php?amount=${Math.min(50,n)}&type=multiple&encode=url3986&category=${+s.qcat||9}${s.qdiff?'&difficulty='+s.qdiff:''}`;
-    let j=null;for(let t=0;t<3&&!(j&&j.response_code===0);t++){if(t)await new Promise(r=>setTimeout(r,5200));j=await fetch(url).then(r=>r.json()).catch(()=>null);if(j&&j.response_code===1&&s.qdiff)return buildQuiz({...s,qdiff:''},mode,n,rng)}
+    const df=s.qdiff==='mixed'?'':s.qdiff==='hard'||s.qdiff==='medium'?s.qdiff:'easy';
+    const url=`https://opentdb.com/api.php?amount=${Math.min(50,n)}&type=multiple&encode=url3986&category=${+s.qcat||9}${df?'&difficulty='+df:''}`;
+    let j=null;for(let t=0;t<3&&!(j&&j.response_code===0);t++){if(t)await new Promise(r=>setTimeout(r,5200));j=await fetch(url).then(r=>r.json()).catch(()=>null);if(j&&j.response_code===1&&df==='easy')return buildQuiz({...s,qdiff:'medium'},mode,n,rng);if(j&&j.response_code===1&&df)return buildQuiz({...s,qdiff:'mixed'},mode,n,rng)}
     if(!j||j.response_code!==0)throw new Error('The trivia server is busy. Try again in a few seconds.');
     const d=decodeURIComponent;return j.results.map(r=>choice(d(r.question),d(r.correct_answer),r.incorrect_answers.map(d)));
   }
@@ -701,11 +714,12 @@ function botGuess(b,loc,s){const mean=packScale(s)*({easy:1.1,normal:.45,pro:.12
 const pointsFor=(d,scale)=>d==null?0:d<.05?5000:Math.round(5000*Math.exp(-d/scale));
 
 /* ---------- host (runs the game; the creator's browser) ---------- */
+const ST=p=>p.st||(p.st={rw:0,best:null,sum:0,n:0,right:0,fast:null,q:0});
 class Host{
   constructor(){this.players=[];this.code=null;this.peer=null;this.conns=new Map();this.s={...DEFAULTS,...store.get('settings',{})};this.s.token=store.get('mly','');if(!this.s.token&&this.s.source==='mly')this.s.source='street';if(!MODES[this.s.mode])this.s.mode='classic';this.phase='lobby';this.g=null}
   send(id,m){if(this.dead)return;if(id==='host'){setTimeout(()=>onMsg(m));return}const c=this.conns.get(id);if(c&&c.open)try{c.send(m)}catch{}}
   all(m){for(const p of this.players)if(!p.bot)this.send(p.id,m)}
-  pub(p){return{id:p.id,name:p.name,color:p.color,look:p.look,lvl:p.lvl,bot:p.bot||null,score:p.score||0,hp:p.hp||0,lives:p.lives||0,streak:p.streak||0,alive:!!p.alive,elim:p.elim||0}}
+  pub(p){return{id:p.id,name:p.name,color:p.color,look:p.look,lvl:p.lvl,bot:p.bot||null,score:p.score||0,hp:p.hp||0,lives:p.lives||0,streak:p.streak||0,alive:!!p.alive,elim:p.elim||0,st:p.st||null}}
   lobbyMsg(){const{token,...s}=this.s;return{t:'lobby',code:this.code,phase:this.phase,players:this.players.map(p=>this.pub(p)),s,hasKey:!!token}}
   pushLobby(){this.all(this.lobbyMsg())}
   freeColor(c){const used=new Set(this.players.map(p=>p.color));return used.has(c)?(COLORS.find(x=>!used.has(x))||c):c}
@@ -755,6 +769,7 @@ class Host{
     if(s.pack==='custom'&&!mode.daily){const q=String(s.place||'').trim();if(!q){this.all({t:'error',msg:'Type a town or city first'});return}this.phase='loading';this.all({t:'loading',msg:'Finding '+q+'…'});try{const a=await geocode(q);const r=Math.max(1,Math.min(100,+s.radius||10));s._area='area:'+a.lat.toFixed(5)+','+a.lng.toFixed(5)+','+r+','+a.label;s._scale=(await getCountry(s._area)).scale}catch(e){this.phase='lobby';this.all({t:'error',msg:'Could not find '+q});this.pushLobby();return}}
     if(PACKS[s.pack]?.country&&s.pack!=='custom'&&!mode.daily){this.phase='loading';this.all({t:'loading',msg:'Loading '+cName(s.country)+'…'});try{s._scale=(await getCountry(s.country)).scale}catch(e){this.phase='lobby';this.all({t:'error',msg:'Could not load that country'});this.pushLobby();return}}
     const scale=packScale(s);
+    this.players.forEach(p=>p.st={rw:0,best:null,sum:0,n:0,right:0,fast:null,q:0});
     this.g={s,mode,round:0,total:(mode.kind==='points'||mode.kind==='sniper')?(mode.rounds||+s.rounds||5):0,used:new Set(),rng:mulberry32(seed),zone:scale*1.5,multi:this.players.length>1,timers:[],humans:this.players.filter(p=>!p.bot).length};
     this.phase='loading';this.pushLobby();this.all({t:'loading',msg:'Finding somewhere to drop you…'});
     this.prefetch();this.nextRound();
@@ -809,6 +824,8 @@ class Host{
       if(g.eff.reveal&&r.gu)pts=Math.round(pts*Math.max(.4,1-.6*Math.min(1,r.gu.t/1000/g.eff.T)));
       r.pts=pts;
     }
+    for(const r of rows){const t=ST(r.p);if(r.d!=null){t.best=t.best==null?r.d:Math.min(t.best,r.d);t.sum+=r.d;t.n++}}
+    {const w=rows.filter(r=>r.d!=null).sort((a,b)=>b.pts-a.pts||a.d-b.d)[0];if(w&&rows.length>1)ST(w.p).rw++}
     if(kind==='points'||kind==='sniper')rows.forEach(r=>r.p.score+=r.pts);
     if(kind==='duels'){const best=Math.max(0,...rows.map(r=>r.pts));rows.forEach(r=>{r.dmg=Math.round((best-r.pts)*g.mult);r.p.hp=Math.max(0,r.p.hp-r.dmg);r.p.score+=r.pts;if(r.p.hp<=0){r.p.alive=false;r.p.elim=g.round}})}
     if(kind==='royale'){
@@ -860,7 +877,8 @@ class Host{
   }
   qEnd(){
     const g=this.g;if(this.phase!=='round'||!g)return;this.phase='reveal';clearTimeout(g.tmr);g.timers.forEach(clearTimeout);g.timers=[];const q=g.q;
-    const rows=this.players.map(p=>{const a=g.ans.get(p.id);p.played=true;p.score=(p.score||0)+(a?.pts||0);return{id:p.id,name:p.name,color:p.color,look:p.look,lvl:p.lvl,ok:!!a?.ok,pts:a?.pts||0,i:a?.i,t:a?.t,score:p.score,answered:!!a}});
+    {const w=[...g.ans.entries()].filter(([,a])=>a.ok).sort((x,y)=>y[1].pts-x[1].pts)[0];const wp=w&&this.players.find(p=>p.id===w[0]);if(wp&&this.players.length>1)ST(wp).rw++}
+    const rows=this.players.map(p=>{const a=g.ans.get(p.id);const t=ST(p);t.q++;if(a?.ok){t.right++;t.fast=t.fast==null?a.t:Math.min(t.fast,a.t)}p.played=true;p.score=(p.score||0)+(a?.pts||0);return{id:p.id,name:p.name,color:p.color,look:p.look,lvl:p.lvl,ok:!!a?.ok,pts:a?.pts||0,i:a?.i,t:a?.t,score:p.score,answered:!!a}});
     const auto=g.over?4000:5500;
     this.all({t:'qreveal',round:g.round,total:g.total,mode:g.s.mode,ans:q.ansText,ansI:q.type==='choice'?q.ans:-1,info:q.info||'',art:q.art||'',over:g.over,auto,rows});
     g.auto=setTimeout(()=>this.next(),auto);
@@ -1038,7 +1056,7 @@ function renderLobby(){
   if(mode.quiz){h+=sel('rounds','Questions',[[5,'5'],[10,'10'],[15,'15'],[20,'20']],s.rounds);h+=sel('qtime','Time per question',[[10,'10 seconds'],[15,'15 seconds'],[20,'20 seconds'],[30,'30 seconds'],[45,'45 seconds']],s.qtime);
     if(s.mode==='qland'||s.mode==='qpeople'||s.mode==='qgames')h+=sel('qans','Answer by',[['pick','Picking from 4'],['type','Typing it']],s.qans);
     if(s.mode==='qsongs')h+=sel('qera','Songs from',[['mix','All decades'],['2020s','Recent hits (2020s)'],['2010s','2010s'],['2000s','2000s'],['1990s','1990s'],['1980s','1980s']],s.qera);
-    if(s.mode==='qtrivia'){h+=sel('qcat','Topic',QCATS,s.qcat);h+=sel('qdiff','Difficulty',[['','Any'],['easy','Easy'],['medium','Medium'],['hard','Hard']],s.qdiff)}
+    if(s.mode==='qtrivia'){h+=sel('qcat','Topic',QCATS,s.qcat);h+=sel('qdiff','Difficulty',[['easy','Easy (stuff most people know)'],['medium','Medium'],['hard','Hard'],['mixed','Mixed']],s.qdiff==='mixed'||s.qdiff==='medium'||s.qdiff==='hard'?s.qdiff:'easy')}
     h+='</div><p class="note">Faster right answers score more (up to 1,000 a question).'+((s.mode==='qland'||s.mode==='qpeople'||s.mode==='qgames')&&s.qans==='type'?' Type your answer; small spelling mistakes are fine.':' Press 1–4 to answer fast.')+'</p>'}
   else{
   if(!daily)h+=sel('pack','Map',Object.entries(PACKS).map(([k,p])=>[k,p.name]),s.pack);
@@ -1340,6 +1358,7 @@ function showReveal(m){
   const host=!!C.host;
   $('#rpanel').innerHTML=`<div class="rh"><small>${esc(MODES[m.mode].name)} · Round ${m.round}${m.total?' of '+m.total:''}</small><h2>${esc(a.landmark||placeTxt)}</h2>${a.landmark?`<div class="mute">${esc(placeTxt)}</div>`:''}</div>
   <div class="big1">${big}</div>
+  ${m.rows.length>1&&sorted[0].lat!=null&&k!=='streak'&&k!=='royale'?`<div class="rwin">${av(sorted[0])}<span><b>${sorted[0].id===C.me.id?'You won':esc(sorted[0].name)+' won'} this round</b><small>${fmtKm(sorted[0].d)} away · +${fmtN(sorted[0].pts)}</small></span><i>🏆</i></div>`:''}
   ${m.rows.length>1?`<ol class="rows">${sorted.map((r,i)=>`<li><span class="rk">${i+1}</span>${av(r)}<span class="nm">${esc(r.name)} ${lvB(r)}<small>${sub(r)}</small></span><span class="pt ${(r.dmg||r.lost||r.ok===false)?'bad':''}">${stat(r)}</span></li>`).join('')}</ol>`:''}
   <div class="credit">${credit}${a.title&&a.kind==='wiki'?`<br>${esc(a.title)}`:''}</div>
   ${(C.lobby?.players||[]).filter(p=>!p.bot).length>1?`<div class="emo">${['GG','LOL','NO WAY','So close','Easy','😭','🔥'].map(x=>`<button data-emo="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}
@@ -1352,6 +1371,15 @@ function emote(m){const b=document.createElement('div');b.className='bub';b.inne
 
 /* ---------- final ---------- */
 function xpBox(){const r=C.xpRes;if(!r)return'';const a=r.after;const up=a.lvl>r.before.lvl;return`<div class="xpbox ${up?'up':''}"><div class="xprow"><span class="lvb big">${a.lvl}</span><div class="xpbar"><i style="width:${Math.round(a.into/a.need*100)}%"></i></div><b>+${r.gain} XP</b></div>${up?`<div class="lvup">Level up! You're level ${a.lvl}.${r.unl.length?' Unlocked: '+esc(r.unl.join(', '))+'.':''}</div>`:`<div class="mute" style="font-size:14px">${a.need-a.into} XP to level ${a.lvl+1}</div>`}</div>`}
+function statLine(p,k){const t=p.st;if(!t)return'';const a=[];if(t.rw)a.push(`${t.rw} round${t.rw>1?'s':''} won`);
+  if(k==='quiz'){a.push(`${t.right}/${t.q} right`);if(t.fast!=null)a.push(`fastest ${(t.fast/1000).toFixed(1)} s`)}else{if(t.best!=null)a.push(`best ${fmtKm(t.best)}`);if(t.n)a.push(`avg ${fmtKm(t.sum/t.n)}`)}return a.join(' · ')}
+function soloStats(p,k){const t=p?.st;if(!t)return'';const it=k==='quiz'?[[`${t.right}/${t.q}`,'Right answers'],[t.fast!=null?(t.fast/1000).toFixed(1)+' s':'–','Fastest answer']]:[[t.best!=null?fmtKm(t.best):'–','Closest guess'],[t.n?fmtKm(t.sum/t.n):'–','Average distance']];
+  return`<div class="awards">${it.map(([v,l])=>`<div class="aw"><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>`}
+function awardsBox(st,k){const has=st.filter(p=>p.st);if(!has.length)return'';const A=[];const by=(f,lo)=>has.filter(p=>f(p)!=null).sort((a,b)=>lo?f(a)-f(b):f(b)-f(a))[0];
+  const rw=by(p=>p.st.rw||null);if(rw)A.push(['🏆','Most rounds won',rw,`${rw.st.rw} round${rw.st.rw>1?'s':''}`]);
+  if(k==='quiz'){const f=by(p=>p.st.fast,true);if(f)A.push(['⚡','Fastest answer',f,(f.st.fast/1000).toFixed(1)+' s']);const r=by(p=>p.st.right||null);if(r)A.push(['🧠','Most right',r,`${r.st.right}/${r.st.q}`])}
+  else{const c=by(p=>p.st.best,true);if(c)A.push(['🎯','Closest guess',c,fmtKm(c.st.best)]);const a=by(p=>p.st.n?p.st.sum/p.st.n:null,true);if(a)A.push(['🧭','Best average',a,fmtKm(a.st.sum/a.st.n)])}
+  return A.length?`<div class="awards">${A.map(([e,l,p,v])=>`<div class="aw"><i>${e}</i><small>${esc(l)}</small>${av(p)}<b>${esc(p.name)}</b><span>${esc(v)}</span></div>`).join('')}</div>`:''}
 function showFinal(m){
   unload();clearInterval(C.autoI);show('final');const k=m.kind,st=m.standings;const w=st[0];const solo=st.length===1;
   const val=p=>k==='quiz'?`${fmtN(p.score)} pts`:k==='streak'?`Streak ${p.streak}`:k==='duels'?(p.alive?`${fmtN(p.hp)} HP left`:`Out in round ${p.elim}`):k==='royale'?(p.alive?`${'♥'.repeat(p.lives)} survived`:`Out in round ${p.elim}`):`${fmtN(p.score)} pts`;
@@ -1368,7 +1396,8 @@ function showFinal(m){
     C.xpRes={gain,before,after,unl,won}}else C.xpRes=null;
   const pod=[st[1],st[0],st[2]].map((p,i)=>p?`<div class="pod p${[2,1,3][i]}"><div class="podav" style="--c:${esc(p.color)}">${lookSVG(p.look,p.color)}</div><span class="place">${[2,1,3][i]}</span><b>${esc(p.name)} ${lvB(p)}</b><span class="mute" style="font-size:14px">${val(p)}</span></div>`:'<div></div>').join('');
   $('#finwrap').innerHTML=`<h1>${esc(title)}</h1><div class="sub">${esc(sub)}</div>${solo?'':`<div class="podium">${pod}</div>`}${xpBox()}
-   ${st.length>3?`<ol class="rows">${st.slice(3).map((p,i)=>`<li><span class="rk">${i+4}</span>${av(p)}<span class="nm">${esc(p.name)} ${lvB(p)}</span><span class="pt">${val(p)}</span></li>`).join('')}</ol>`:''}
+   ${solo?'':awardsBox(st,k)}
+   ${solo?soloStats(st[0],k):`<div class="stand"><h3>Final standings</h3><ol class="rows">${st.map((p,i)=>`<li class="${p.id===C.me.id?'me':''}"><span class="rk">${['🥇','🥈','🥉'][i]||i+1}</span>${av(p)}<span class="nm">${esc(p.name)} ${lvB(p)}<small>${statLine(p,k)}</small></span><span class="pt">${val(p)}</span></li>`).join('')}</ol></div>`}
    <div class="finbtns">${C.host?'<button class="btn big" id="againBtn">Play again</button>':'<span class="note">The host can start another game.</span>'}<button class="btn alt big" id="homeBtn">Leave</button></div>`;
   $('#againBtn')?.addEventListener('click',()=>send({t:'lobby'}));$('#homeBtn').onclick=goHome;
   SFX[st[0]?.id===C.me.id?'win':'lose']();
@@ -1451,6 +1480,7 @@ function qReveal(m){
   if(me){me.ok?SFX.right():SFX.wrong()}else SFX.wrong()
   const R=[...m.rows].sort((a,b)=>b.pts-a.pts||b.score-a.score);
   $('#qRev').innerHTML=`${m.art?`<img class="qart" src="${esc(m.art)}" alt="">`:''}<div class="qrh"><small>The answer</small><h2>${esc(m.ans)}</h2>${m.info?`<div class="mute">${esc(m.info)}</div>`:''}</div>
+   ${R.length>1&&R[0].ok?`<div class="rwin">${av(R[0])}<span><b>${R[0].id===C.me.id?'You were':esc(R[0].name)+' was'} fastest</b><small>${(R[0].t/1000).toFixed(1)} s · +${fmtN(R[0].pts)}</small></span><i>🏆</i></div>`:''}
    <div class="qyou ${me?.ok?'good':'bad'}">${me?(me.ok?`Correct! +${fmtN(me.pts)}`:me.answered?'Wrong answer':'Out of time'):''}</div>
    ${R.length>1?`<ol class="rows">${R.map((r,i)=>`<li><span class="rk">${i+1}</span>${av(r)}<span class="nm">${esc(r.name)} ${lvB(r)}<small>${r.ok?((r.t/1000).toFixed(1)+' s'):r.answered?'Wrong':'No answer'}</small></span><span class="pt">+${fmtN(r.pts)}</span></li>`).join('')}</ol>`:''}
    <div class="qnext">${C.host?`<button class="btn" id="qNextBtn">${m.over?'See results':'Next question'}</button>`:''}<span class="mute" id="qAuto"></span></div>`;
@@ -1470,7 +1500,7 @@ document.addEventListener('click',e=>{if(e.target.id==='qPlay'&&C.qAudio){C.qAud
 $('#qQuit').onclick=()=>{if(confirm('Leave this game?'))goHome()};
 function qRes(m){const msg=$('#qMsg');if(!msg)return;if(m.ok){C.qDone=true;C.qFull?.();msg.className='qmsg good';msg.textContent=`Correct! +${fmtN(m.pts)}`;$('#qIn').disabled=true;$('#qGo').disabled=true;SFX.right()}else{SFX.wrong();msg.className='qmsg bad';msg.textContent='Not quite. Try again!';const i=$('#qIn');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');i.select()}}
 
-window.Pinfall={get gmap(){return gmap},MUSIC,SFX,C,buildQuiz,qMatch,findLocation,getCountry,inCountry,lookSVG,get host(){return C.host}};
+window.Pinfall={get gmap(){return gmap},MUSIC,SFX,shapePath,C,buildQuiz,qMatch,findLocation,getCountry,inCountry,lookSVG,get host(){return C.host}};
 }
 </script>
 </body>
